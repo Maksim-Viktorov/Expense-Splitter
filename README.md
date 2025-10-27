@@ -15,6 +15,7 @@ User Stories:
 1. As an online shopper, I want to be able to convert my home currency to a different currency so I will know how much a product from another country will cost me to buy.
 2. As a currency trader, I want to see historical exchange rate graphs so that I can analyze trends before making a trade.
 3. As a developer, I want to access a reliable exchange rate API so that conversion results are accurate and updated in real time.
+4. As a casual user, I want a simple one-click conversion widget on the homepage so that I can get quick results without navigating through menus.
 
 Navigation Structure:
 - Home Page
