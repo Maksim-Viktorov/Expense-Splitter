@@ -1,5 +1,27 @@
-# project19
+# csu33012-2526-project19
 
+# Project Proposal
+
+Title: Currency Exchange 
+
+Group Members: Chuan Zhao, Mairead O'Dwyer, Oliver Mitchell, Alfred Folashade, Maksim Viktorov, Siddhi Srivastav
+
+Main Idea:
+- Convert currency (Sprint 1 and 2)
+- Display stats (Sprint 3 and 4)  
+- Open to stretch goals
+
+User Stories:
+1. As an online shopper, I want to be able to convert my home currency to a different currency so I will know how much a product from another country will cost me to buy.
+Navigation Structure:
+- Home Page
+- Currency Converter Page 
+- Stats Page
+
+Backend Stack:
+- API:  ExchangeRate.host or CurrencyFreaks API
+- Backend: SprintBoot + Maven
+- Database: MariaDB
 
 
 ## Getting started
@@ -15,14 +37,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://gitlab.scss.tcd.ie/csu33012-2526-group19/project19.git
+git remote add origin https://gitlab.scss.tcd.ie/csu33012-2526-group19/csu33012-2526-project19.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://gitlab.scss.tcd.ie/csu33012-2526-group19/project19/-/settings/integrations)
+- [ ] [Set up project integrations](https://gitlab.scss.tcd.ie/csu33012-2526-group19/csu33012-2526-project19/-/settings/integrations)
 
 ## Collaborate with your team
 
