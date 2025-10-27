@@ -13,7 +13,8 @@ Main Idea:
 
 User Stories:
 1. As an online shopper, I want to be able to convert my home currency to a different currency so I will know how much a product from another country will cost me to buy.
-2. As a currency exchanger, I want to be able to see the flow of the exchange rate so that I can exchange money when the timing is appropriate.
+2. As a currency trader, I want to see historical exchange rate graphs so that I can analyze trends before making a trade.
+3. As a developer, I want to access a reliable exchange rate API so that conversion results are accurate and updated in real time.
 
 Navigation Structure:
 - Home Page
