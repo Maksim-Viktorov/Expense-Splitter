@@ -34,6 +34,28 @@ Our project is a Currency Exchanger app designed to assist users who need to exc
 * Quick Converter - Displays current conversion rate between home and local currency.
 * Statistics - offer historical rate information in various forms of graph.
 
+```mermaid
+graph TD
+    Login[Login] --> Welcome
+
+    subgraph Welcome
+        QuickConverterButton
+        StatisticsButton 
+        SignoutButton
+    end
+    QuickConverterButton --> QuickConverter
+    StatisticsButton --> Statistics
+    SignoutButton --> Login
+
+    subgraph QuickConverter[QuickConverter]
+        ConversionWidget
+    end
+
+    subgraph Statistics[Statistics]
+        Graphs
+    end
+```
+
 ## Backends
 
 * Database
