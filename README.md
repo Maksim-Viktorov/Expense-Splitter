@@ -2,32 +2,51 @@
 
 # Project Proposal
 
-Title: Currency Exchange 
+[CurrencyExchange]
 
-Group Members: Chuan Zhao, Mairead O'Dwyer, Oliver Mitchell, Alfred Folashade, Maksim Viktorov, Siddhi Srivastav
+## Group Members
 
-Main Idea:
-- Convert currency (Sprint 1 and 2)
-- Display stats (Sprint 3 and 4)  
-- Open to stretch goals
+* Chuan Zhao
+* Mairead O'Dwyer
+* Oliver Mitchell
+* Alfred Folashade 
+* Maksim Viktorov
+* Siddhi Srivastav
+  
+## Main Idea:
+Our project is a Currency Exchanger app designed to assist users who need to exchange currencies efficiently. Travelers can use the app to access real-time exchange rates between their home currency and the local currency of their current location. Additionally, investors can explore historical exchange rate trends and statistics to gain deeper insights into market movements and make more informed financial decisions.
 
-User Stories:
-1. As an online shopper, I want to be able to convert my home currency to a different currency so I will know how much a product from another country will cost me to buy.
-2. As a currency trader, I want to see historical exchange rate graphs so that I can analyze trends before making a trade.
-3. As a developer, I want to access a reliable exchange rate API so that conversion results are accurate and updated in real time.
-4. As a casual user, I want a simple one-click conversion widget on the homepage so that I can get quick results without navigating through menus.
-5. As a family provider, I want to use a currency conversion web app to send money to relatives in another country so that they can receive financial support quickly and securely in their local currency.
+## User Stories:
+
+* As an online shopper, I want to be able to convert my home currency to a different currency so I will know how much a product from another country will cost me to buy.
+* As a currency trader, I want to see historical exchange rate graphs so that I can analyze trends before making a trade.
+* As a developer, I want to access a reliable exchange rate API so that conversion results are accurate and updated in real time.
+* As a casual user, I want a simple one-click conversion widget on the homepage so that I can get quick results without navigating through menus.
+* As a family provider, I want to use a currency conversion web app to send money to relatives in another country so that they can receive financial support quickly and securely in their local currency.
 
 
-Navigation Structure:
-- Home Page
-- Currency Converter Page 
-- Stats Page
+## Navigation Structure:
 
-Backend Stack:
-- API:  ExchangeRate.host or CurrencyFreaks API
-- Backend: SprintBoot + Maven
-- Database: MariaDB
+* Sign Up/Login - User authentication
+* Home Page - a welcoming page after login
+  * Quick Converter - jumps to currency converter page
+  * Statistics - jumps to stats page
+* Quick Converter - Displays current conversion rate between home and local currency.
+* Statistics - offer historical rate information in various forms of graph.
+
+## Backends
+
+* Database
+    * Type: MariaDB
+    * Purpose: User authentication information(password, home currency...) 
+
+* External Services/APIs
+    * Open Exchange Rates API – Provides real-time and historical currency exchange rates.
+    * Google Maps API / GPS API – Detects the user’s current location to automatically suggest the local currency.
+    * Chart.js / Recharts API – Visualizes exchange rate trends and fluctuations over time.
+
+* AI Framework
+    * OpenAI API – Generates personalized exchange insights or travel recommendations based on user behavior.
 
 
 ## Getting started
