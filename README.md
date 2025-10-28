@@ -36,9 +36,9 @@ Our project is a Currency Exchanger app designed to assist users who need to exc
 
 ```mermaid
 graph TD
-    Login[Login] --> Welcome
+    Login[Login] --> HomePage
 
-    subgraph Welcome
+    subgraph HomePage
         QuickConverterButton
         StatisticsButton 
         SignoutButton
