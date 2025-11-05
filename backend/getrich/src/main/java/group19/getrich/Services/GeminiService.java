@@ -13,7 +13,7 @@ public class GeminiService {
     private final RestTemplate restTemplate;
 
     GeminiService() {
-        this.apiKey = "";
+        this.apiKey = System.getenv("GEMINI_API_KEY");   //environment variable
         this.restTemplate = new RestTemplate();
     }
     
