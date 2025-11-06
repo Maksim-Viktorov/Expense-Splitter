@@ -2,7 +2,6 @@ import type { MouseEvent } from "react";
 import { useState } from "react";
 
 import React from "react";
-import "./test.css";
 
 interface ListGroupProps {
   items: string[];
