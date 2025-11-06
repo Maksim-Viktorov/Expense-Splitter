@@ -1,5 +1,4 @@
 import ListGroups from "./components/ListGroups";
-import Alert from "./components/Alert";
 import Navbar from "./components/Navbar";
 
 import Page1 from "./components/Pages/Page1";
@@ -16,9 +15,7 @@ function App() {
   /*let items = ["New York", "London", "Paris", "Dublin"];
   const handleSelectItem = (item: string) => {
     console.log(item);
-  };
-
-  const [pageIndex, setPageIndex] = useState(-1);*/
+  };*/
 
   return (
     <>
@@ -35,9 +32,7 @@ function App() {
         items={items}
         heading="Cities"
         onSelectItem={handleSelectItem}
-      />
-
-      <Alert />*/
+      />*/
 }
 
 export default App;

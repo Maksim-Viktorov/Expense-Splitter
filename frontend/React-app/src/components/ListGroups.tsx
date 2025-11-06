@@ -12,16 +12,9 @@ interface ListGroupProps {
 }
 
 function ListGroups({ items, heading, onSelectItem }: ListGroupProps) {
-  //    [Value        , Updater for program]
   const [selectedIndex, setSelectedIndex] = useState(-1);
-  //const[name,setName] = useState('');
-
-  //let selectedIndex = 0;
 
   const message = items.length == 0 ? <p>No item found</p> : null;
-
-  //Event Handeler
-  //const handleClick = (event: MouseEvent) => console.log(event);
 
   return (
     <>
@@ -48,11 +41,5 @@ function ListGroups({ items, heading, onSelectItem }: ListGroupProps) {
     </>
   );
 }
-
-/*function handleClick(index)
-{
-    (event: MouseEvent) => console.log(event)
-    selectedIndex = index;
-}*/
 
 export default ListGroups;
