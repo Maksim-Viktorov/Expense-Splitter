@@ -13,13 +13,12 @@ import { useState } from "react";
 import { Route, Routes } from "react-router-dom";
 
 function App() {
-  //<li><hr className="dropdown-divider"></li>
-  let items = ["New York", "London", "Paris", "Dublin"];
+  /*let items = ["New York", "London", "Paris", "Dublin"];
   const handleSelectItem = (item: string) => {
     console.log(item);
   };
 
-  const [pageIndex, setPageIndex] = useState(-1);
+  const [pageIndex, setPageIndex] = useState(-1);*/
 
   return (
     <>
