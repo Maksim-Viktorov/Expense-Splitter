@@ -23,6 +23,7 @@ Our project is a Bill Settlement App designed to help travelers split expenses e
 * As a group member, I want to add expenses and specify who paid, so that the app can calculate how much each person owes.
 * As a user, I want to edit or delete expenses I added, so that I can correct mistakes.
 * As a user, I want to see a visual breakdown of spending by category (e.g., food, transport, accommodation), so that I know where my money goes.
+* As a traveler, I want the app to provide AI-based spending insights and budget recommendations, so that I can adjust my spending habits and stay within my budget during the trip
 
 
 ## Navigation Structure:
