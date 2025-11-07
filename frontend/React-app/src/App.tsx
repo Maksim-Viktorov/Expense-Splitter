@@ -1,11 +1,18 @@
+//Components
 import ListGroups from "./components/ListGroups";
 import Navbar from "./components/Navbar";
+import Settings_Nav from "./components/Settings_Nav";
 
-import Page1 from "./components/Pages/Page1";
-import Page2 from "./components/Pages/Page2";
-import Page3 from "./components/Pages/Page3";
-import Home from "./components/Pages/Home";
+//Pages
+import Trips from "./components/Pages/MainPages/Trips";
+import Expenses from "./components/Pages/MainPages/Expenses";
+import Owed from "./components/Pages/MainPages/Owed";
+import Login from "./components/Pages/SubPages/Login";
+import Sign_up from "./components/Pages/SubPages/Sign_up";
+import Log_out from "./components/Pages/SubPages/Log_out";
+import Home from "./components/Pages/MainPages/Home";
 
+//Imports
 import React from "react";
 import { useState } from "react";
 
@@ -22,10 +29,15 @@ function App() {
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/Page1" element={<Page1 />} />
-        <Route path="/Page2" element={<Page2 />} />
-        <Route path="/Page3" element={<Page3 />} />
+        <Route path="/Trips" element={<Trips />} />
+        <Route path="/Expenses" element={<Expenses />} />
+        <Route path="/Owed" element={<Owed />} />
+        <Route path="/Login" element={<Login />} />
+        <Route path="/Sign_up" element={<Sign_up />} />
+        <Route path="/Log_out" element={<Log_out />} />
       </Routes>
+
+      <Settings_Nav />
     </>
   );
   /*    <ListGroup
