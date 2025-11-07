@@ -2,7 +2,7 @@
 
 # Project Proposal
 
-[CurrencyExchange]
+[BillSettlement]
 
 ## Group Members
 
@@ -14,15 +14,15 @@
 * Siddhi Srivastav
   
 ## Main Idea:
-Our project is a Currency Exchanger app designed to assist users who need to exchange currencies efficiently. Travelers can use the app to access real-time exchange rates between their home currency and the local currency of their current location. Additionally, investors can explore historical exchange rate trends and statistics to gain deeper insights into market movements and make more informed financial decisions.
+Our project is a Bill Settlement App designed to help travelers split expenses efficiently during trips. The app allows users to record all spending throughout their journey, automatically calculating how much each person owes or is owed by the end of the trip. In addition to simplifying group expense management, the app integrates AI-driven budgeting recommendations to help users make smarter financial decisions, stay within their budget, and optimize their travel spending experience.
 
 ## User Stories:
 
-* As an online shopper, I want to be able to convert my home currency to a different currency so I will know how much a product from another country will cost me to buy.
-* As a currency trader, I want to see historical exchange rate graphs so that I can analyze trends before making a trade.
-* As a developer, I want to access a reliable exchange rate API so that conversion results are accurate and updated in real time.
-* As a casual user, I want a simple one-click conversion widget on the homepage so that I can get quick results without navigating through menus.
-* As a family provider, I want to use a currency conversion web app to send money to relatives in another country so that they can receive financial support quickly and securely in their local currency.
+* As a traveler, I want to create a new trip group, so that I can manage expenses separately for each trip.
+* As a traveler, I want to record money in different currencies so that I do not need to do conversion myself.
+* As a group member, I want to add expenses and specify who paid, so that the app can calculate how much each person owes.
+* As a user, I want to edit or delete expenses I added, so that I can correct mistakes.
+* As a user, I want to see a visual breakdown of spending by category (e.g., food, transport, accommodation), so that I know where my money goes.
 
 
 ## Navigation Structure:
