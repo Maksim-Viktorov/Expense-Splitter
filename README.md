@@ -62,6 +62,11 @@ graph TD
 * Database
     * Type: MariaDB
     * Purpose: User authentication information(password, home currency...) 
+    * Tables: 
+        * Account: Id, Email, Password, Currency of user
+        * Trips: Account Id, Trip name, Trip currency, Country, Description
+        * Entries : Trip Id, Account Id, Amount of money, Currency, Type, Description
+
 
 * External Services/APIs
     * Open Exchange Rates API – Provides real-time and historical currency exchange rates.
