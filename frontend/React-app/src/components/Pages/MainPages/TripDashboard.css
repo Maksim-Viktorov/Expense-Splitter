@@ -1,0 +1,17 @@
+.trip-dashboard {
+  padding: 2rem;
+  text-align: center;
+}
+
+.trip-dashboard h1 {
+  font-family: "Stack Sans Notch", sans-serif;
+  font-size: 3rem;
+  color: #333333;
+  margin-bottom: 1rem;
+}
+
+.trip-dashboard p {
+  font-family: "Stack Sans Notch", sans-serif;
+  font-size: 1.2rem;
+  color: #666666;
+}
