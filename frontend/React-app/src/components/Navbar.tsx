@@ -1,25 +1,24 @@
-import React from "react";
-import { NavLink, Link } from "react-router-dom";
-
+import { Link } from "react-router-dom";
+import { UserButton, useUser } from '@clerk/clerk-react';
 import "./Styling/Navbar.css";
 
 function Navbar() {
+  const { isSignedIn } = useUser();
+  
   return (
-    <nav>
-      <Link className="title" to="/">
-        Website
+    <nav className="clean-nav">
+      <Link className="logo" to="/">
+        Split Share
       </Link>
-      <ul className="nav-list">
-        <li>
-          <NavLink to="/Trips">Trips</NavLink>
-        </li>
-        <li>
-          <NavLink to="/Expenses">Expenses</NavLink>
-        </li>
-        <li>
-          <NavLink to="/Owed">Owed</NavLink>
-        </li>
-      </ul>
+      <div className="nav-right">
+        <Link className="nav-link" to="/">Home</Link>
+        {isSignedIn && (
+          <div className="account-section">
+            <span className="account-label">Account</span>
+            <UserButton afterSignOutUrl="/" />
+          </div>
+        )}
+      </div>
     </nav>
   );
 }

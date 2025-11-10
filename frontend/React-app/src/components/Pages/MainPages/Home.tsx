@@ -2,12 +2,24 @@ import './Home.css';
 import liveGraphicBefore from '../../../assets/live graphic before.png';
 import liveGraphicAfter from '../../../assets/live graphic after.png';
 import { useNavigate } from 'react-router-dom';
+import { useUser, SignUp } from '@clerk/clerk-react';
+import { useState } from 'react';
 
 function Home() {
   const navigate = useNavigate();
+  const { isSignedIn, user } = useUser();
+  const [showSignUp, setShowSignUp] = useState(false);
   
   const scrollToSection = (sectionId: string) => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+  };
+  
+  const handleGetStarted = () => {
+    if (isSignedIn) {
+      navigate('/dashboard');
+    } else {
+      setShowSignUp(true);
+    }
   };
 
   return (
@@ -27,7 +39,7 @@ function Home() {
           <p className="subtitle">
             Everyone pays their share
           </p>
-          <button className="get-started-btn" onClick={() => navigate('/dashboard')}>
+          <button className="get-started-btn" onClick={handleGetStarted}>
             Get Started
           </button>
         </div>
@@ -51,6 +63,18 @@ function Home() {
           <p>Email: support@splitshare.com</p>
         </div>
       </section>
+      
+      {showSignUp && (
+        <div className="auth-modal">
+          <div className="auth-modal-content">
+            <button className="close-modal" onClick={() => setShowSignUp(false)}>×</button>
+            <SignUp 
+              afterSignUpUrl="/dashboard"
+              redirectUrl="/dashboard"
+            />
+          </div>
+        </div>
+      )}
     </>
   );
 }

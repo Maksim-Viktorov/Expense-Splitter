@@ -1,8 +1,6 @@
 import './TripDashboard.css';
-import { useNavigate } from 'react-router-dom';
 
 function TripDashboard() {
-  const navigate = useNavigate();
   
   return (
     <div className="trip-dashboard">
