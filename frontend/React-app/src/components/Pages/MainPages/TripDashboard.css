@@ -1,44 +1,229 @@
+@import url('https://fonts.googleapis.com/css2?family=Stack+Sans+Notch&display=swap');
+
 .trip-dashboard {
-  padding: 2rem;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: #f8f9fa;
+  min-height: 100vh;
+  background-color: #ffffff;
+  padding: 0;
 }
 
-.trip-dashboard h1 {
+.dashboard-header {
+  background-color: #ffffff;
+  padding: 4rem 5% 3rem 5%;
+  text-align: center;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.dashboard-title {
   font-family: "Stack Sans Notch", sans-serif;
-  font-size: 3rem;
+  font-size: 4rem;
+  font-weight: 400;
   color: #333333;
   margin-bottom: 1rem;
+  line-height: 1.1;
 }
 
-.trip-dashboard p {
+.dashboard-subtitle {
   font-family: "Stack Sans Notch", sans-serif;
-  font-size: 1.2rem;
+  font-size: 1.4rem;
   color: #666666;
+  margin-bottom: 2.5rem;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
-.title-container{
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  width: 50vw;
-  border-style: solid;
-  border-width: 2px;
-  text-align: left;
-  border-radius: 10px;
-}
-
-.title-heading{
-  text-align: center;
+.create-trip-btn {
   font-family: "Stack Sans Notch", sans-serif;
-  font-size: 5vh;
-  color: #558bdc;
+  background-color: #ff69b4;
+  color: white;
+  border: none;
+  padding: 18px 36px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
 }
 
-.trips-container{
+.create-trip-btn:hover {
+  background-color: #ff1493;
+}
+
+.trips-section {
+  padding: 3rem 5%;
+}
+
+.trips-grid {
   display: flex;
   flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.trip-card {
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 2rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  animation: cascadeIn 0.6s ease-out;
+}
+
+.trip-card:nth-child(1) { animation-delay: 0.1s; }
+.trip-card:nth-child(2) { animation-delay: 0.2s; }
+.trip-card:nth-child(3) { animation-delay: 0.3s; }
+.trip-card:nth-child(4) { animation-delay: 0.4s; }
+
+.trip-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  border-color: #ff69b4;
+}
+
+@keyframes cascadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.trip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+}
+
+.trip-left {
+  flex: 1;
+}
+
+.trip-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.trip-name {
+  font-family: "Stack Sans Notch", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 0.5rem;
+}
+
+.trip-details {
+  font-family: "Stack Sans Notch", sans-serif;
+  font-size: 1rem;
+  color: #666666;
+  margin-bottom: 0.5rem;
+}
+
+.trip-status {
+  font-family: "Stack Sans Notch", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ff69b4;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.trip-status.completed {
+  color: #28a745;
+}
+
+.view-trip-btn {
+  font-family: "Stack Sans Notch", sans-serif;
+  background-color: transparent;
+  color: #ff69b4;
+  border: 2px solid #ff69b4;
+  padding: 8px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: auto;
+  align-self: flex-start;
+}
+
+.view-trip-btn:hover {
+  background-color: #ff69b4;
+  color: white;
+}
+
+.empty-state {
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border: 2px dashed #e0e0e0;
+  border-radius: 12px;
+  padding: 3rem 2rem;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.empty-state:hover {
+  border-color: #ff69b4;
+  background: linear-gradient(135deg, #fff5f8 0%, #ffffff 100%);
+}
+
+.empty-content h3 {
+  font-family: "Stack Sans Notch", sans-serif;
+  font-size: 1.3rem;
+  color: #333333;
+  margin-bottom: 0.5rem;
+}
+
+.empty-content p {
+  font-family: "Stack Sans Notch", sans-serif;
+  font-size: 1rem;
+  color: #666666;
+  margin-bottom: 1.5rem;
+}
+
+.create-first-trip-btn {
+  font-family: "Stack Sans Notch", sans-serif;
+  background-color: #ff69b4;
+  color: white;
+  border: none;
+  padding: 14px 28px;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.create-first-trip-btn:hover {
+  background-color: #ff1493;
+}
+
+@media (max-width: 768px) {
+  .dashboard-title {
+    font-size: 3rem;
+  }
+  
+  .dashboard-subtitle {
+    font-size: 1.2rem;
+  }
+  
+  .dashboard-header {
+    padding: 3rem 3% 2rem 3%;
+  }
+  
+  .trips-section {
+    padding: 2rem 3%;
+  }
+  
+  .trips-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .trip-card {
+    padding: 1.5rem;
+  }
 }
