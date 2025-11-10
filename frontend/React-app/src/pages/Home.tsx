@@ -1,6 +1,6 @@
-import './Home.css';
-import liveGraphicBefore from '../../../assets/live graphic before.png';
-import liveGraphicAfter from '../../../assets/live graphic after.png';
+import '../styles/Home.css';
+import liveGraphicBefore from '../assets/live graphic before.png';
+import liveGraphicAfter from '../assets/live graphic after.png';
 import { useNavigate } from 'react-router-dom';
 import { useUser, SignUp } from '@clerk/clerk-react';
 import { useState } from 'react';

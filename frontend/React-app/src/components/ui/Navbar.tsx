@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { UserButton, useUser } from '@clerk/clerk-react';
-import "./Styling/Navbar.css";
+import "../../styles/Navbar.css";
 
 function Navbar() {
   const { isSignedIn } = useUser();

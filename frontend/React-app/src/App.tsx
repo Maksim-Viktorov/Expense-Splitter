@@ -1,12 +1,6 @@
-import Navbar from "./components/Navbar";
-import Trips from "./components/Pages/MainPages/Trips";
-import Expenses from "./components/Pages/MainPages/Expenses";
-import Owed from "./components/Pages/MainPages/Owed";
-import Login from "./components/Pages/SubPages/Login";
-import Sign_up from "./components/Pages/SubPages/Sign_up";
-import Log_out from "./components/Pages/SubPages/Log_out";
-import Home from "./components/Pages/MainPages/Home";
-import TripDashboard from "./components/Pages/MainPages/TripDashboard";
+import Navbar from "./components/ui/Navbar";
+import Home from "./pages/Home";
+import TripDashboard from "./pages/TripDashboard";
 import { SignedIn, SignedOut, RedirectToSignIn } from '@clerk/clerk-react';
 import { Route, Routes, useLocation } from "react-router-dom";
 
@@ -29,12 +23,7 @@ function App() {
             </SignedOut>
           </>
         } />
-        <Route path="/Trips" element={<Trips />} />
-        <Route path="/Expenses" element={<Expenses />} />
-        <Route path="/Owed" element={<Owed />} />
-        <Route path="/Login" element={<Login />} />
-        <Route path="/Sign_up" element={<Sign_up />} />
-        <Route path="/Log_out" element={<Log_out />} />
+
       </Routes>
     </>
   );

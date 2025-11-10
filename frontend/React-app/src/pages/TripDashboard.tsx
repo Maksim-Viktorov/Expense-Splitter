@@ -1,4 +1,4 @@
-import './TripDashboard.css';
+import '../styles/TripDashboard.css';
 
 function TripDashboard() {
   
