@@ -1,69 +1,39 @@
-import '../styles/TripDashboard.css';
+import "../styles/TripDashboard.css";
+import TripDashboard_Home from "../components/TripDashboard_Home";
+import Navbar from "../components/ui/Navbar";
+import ViewTrip from "./ViewTrip";
+
+import { Route, Routes, useLocation } from "react-router-dom";
 
 function TripDashboard() {
-  
+  //Dynamic Array placeholder
+  let trips = [
+    {
+      id: 1,
+      name: "Paris Adventure",
+      status: "Active",
+      members: 5,
+      cost: 1250,
+    },
+    { id: 2, name: "Tokyo Trip", status: "Completed", members: 3, cost: 2100 },
+    { id: 3, name: "Bali Getaway", status: "Active", members: 4, cost: 800 },
+    { id: 4, name: "BING BANG BOOM", status: "Active", members: 100, cost: 1 },
+  ];
+
   return (
-    <div className="trip-dashboard">
-      <div className="dashboard-header">
-        <h1 className="dashboard-title">Your Trips</h1>
-        <p className="dashboard-subtitle">Manage your group expenses and settlements</p>
-        <button className="create-trip-btn">Create New Trip</button>
-      </div>
-      
-      <div className="trips-section">
-        <div className="trips-grid">
-          <div className="trip-card">
-            <div className="trip-header">
-              <div className="trip-left">
-                <h3 className="trip-name">Paris Adventure</h3>
-                <p className="trip-status">Active</p>
-              </div>
-              <div className="trip-right">
-                <p className="trip-details">5 members</p>
-                <p className="trip-details">€1,250 total</p>
-              </div>
-            </div>
-            <button className="view-trip-btn">View Details</button>
-          </div>
-          
-          <div className="trip-card">
-            <div className="trip-header">
-              <div className="trip-left">
-                <h3 className="trip-name">Tokyo Trip</h3>
-                <p className="trip-status completed">Completed</p>
-              </div>
-              <div className="trip-right">
-                <p className="trip-details">3 members</p>
-                <p className="trip-details">€2,100 total</p>
-              </div>
-            </div>
-            <button className="view-trip-btn">View Details</button>
-          </div>
-          
-          <div className="trip-card">
-            <div className="trip-header">
-              <div className="trip-left">
-                <h3 className="trip-name">Bali Getaway</h3>
-                <p className="trip-status">Active</p>
-              </div>
-              <div className="trip-right">
-                <p className="trip-details">4 members</p>
-                <p className="trip-details">€850 total</p>
-              </div>
-            </div>
-            <button className="view-trip-btn">View Details</button>
-          </div>
-          
-          <div className="empty-state">
-            <div className="empty-content">
-              <h3>Start Your Next Trip</h3>
-              <p>Create a new trip to begin splitting expenses with friends</p>
-              <button className="create-first-trip-btn">Create Trip</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <>
+      <Routes>
+        <Route index element={<TripDashboard_Home trips={trips} />} />
+        {trips.map((item) => (
+          <Route
+            key={item.id}
+            path={`${item.id}`}
+            element={<ViewTrip trip={item} />}
+          />
+        ))}
+        <Route path="*" element={<p>Route not found</p>} />
+      </Routes>
+    </>
   );
 }
 
