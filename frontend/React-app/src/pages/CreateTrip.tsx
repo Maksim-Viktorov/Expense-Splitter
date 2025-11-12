@@ -83,41 +83,38 @@ function CreateTrip(){
                         </select>
                     </label>
                     <br></br>
-                    <label className="add-member">
-                        <h4>Add Member</h4>
-                        <input 
-                            className="member-input" 
-                            type="text"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            onSubmit={handleSubmit}
-                        />
-                        <button 
-                            type="button"
-                            onClick={AddName}
-                            className="add-button"
-                        >Add
-                        </button>
-                    </label>
-                    <br></br>
-                    <div className="added-members">
-                        <h4>Members: </h4>
-                        <div className="members-box">
+                    <div className="add-member">
+                        <h4>Trip Members</h4>
+                        <div className="member-input-container">
+                            <input 
+                                className="member-input" 
+                                type="text"
+                                placeholder="Enter member name"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                            />
+                            <button 
+                                type="button"
+                                onClick={AddName}
+                                className="add-button"
+                            >+ Add
+                            </button>
+                        </div>
+                        
+                        <div className="members-display">
                             {names.length === 0 ? (
-                                <p>No members added</p>
+                                <p className="no-members">No members added yet</p>
                             ): (
-                                <ul className="member-list">
+                                <div className="member-tags">
                                     {names.map((name) => (
-                                    <li
-                                        key={name}
-                                    >
-                                        {name}
-                                        <button className="remove-button" onClick={() => removeName(name)}>
-                                            X
-                                        </button>
-                                    </li>
+                                        <div key={name} className="member-tag">
+                                            <span>{name}</span>
+                                            <button className="remove-button" onClick={() => removeName(name)}>
+                                                ×
+                                            </button>
+                                        </div>
                                     ))}
-                                </ul>
+                                </div>
                             )}
                         </div>
                     </div>

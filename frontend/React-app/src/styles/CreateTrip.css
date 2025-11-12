@@ -35,140 +35,151 @@
     margin: 20px auto;
 }
 
-.destination{
+.destination,
+.home-currency,
+.destination-currency,
+.message {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 15px auto;
+    width: 60%;
+    gap: 20px;
+}
+
+.destination h4,
+.home-currency h4,
+.destination-currency h4,
+.message h4 {
+    margin: 0;
+    min-width: 150px;
+    text-align: left;
+}
+
+.destination-input,
+.home-currency-menu,
+.destination-currency-menu {
+    flex: 1;
+    padding: 12px;
+    border-radius: 8px;
+    border: 2px solid #ff69b4;
+    font-size: 1rem;
+    box-sizing: border-box;
+    max-width: 300px;
+}
+
+.message-input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 8px;
+    border: 2px solid #ff69b4;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+.add-member {
     text-align: center;
     display: block;
-    margin: 10px auto 0px;
-    width: 80%;
-    padding: 8px;
+    margin: 20px auto;
+    width: 60%;
 }
 
-.destination-input{
-    display: block;
-    margin: 10px auto;
-    width: 80%;
-    padding: 8px;
-    border-radius: 5px;
-    border: 1px solid #ff69b4;
-}
-
-.home-currency{
-    display: block;
-    text-align: center;
-    margin-bottom: 10px;
-    margin: 0px auto;
-}
-
-.home-currency-menu{
-    display: block;
-    margin: 10px auto;
-    width: 80%;
-    padding: 8px;
-    border-radius: 5px;
-    border: 1px solid #ff69b4;
-}
-
-.destination-currency{
-    display: block;
-    text-align: center;
-    margin-bottom: 10px;
+.member-input-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
     margin: 10px auto;
 }
 
-.destination-currency-menu{
-    display: block;
-    margin: 10px auto;
-    width: 80%;
-    padding: 8px;
-    border-radius: 5px;
-    border: 1px solid #ff69b4;
+.member-input-container .member-input {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 2px solid #e0e0e0;
+    font-size: 1rem;
+    box-sizing: border-box;
+    transition: border-color 0.3s ease;
 }
 
-.add-member{
-    display: block;
-    text-align: center;
-    margin: 1cqb auto;
-}
-
-.member-input{
-    display: block;
-    margin: 10px auto 0;
-    width: 80%;
-    padding: 8px;
-    border-radius: 5px;
-    border: 1px solid #ff69b4;
+.member-input-container .member-input:focus {
+    outline: none;
+    border-color: #ff69b4;
 }
 
 .add-button{
-    display: block;
-    text-align: center;
-    margin: 10px auto 0px;
-    padding: 7px;
+    padding: 12px 20px;
     background-color: #ff69b4;
-    border: 1px solid #ff1493;
-    border-radius: 2px;
+    border: none;
+    border-radius: 8px;
     color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.3s ease;
 }
 
 .add-button:hover{
     background-color: #ff1493;
 }
 
-.added-members{
-    display: block;
+.members-display {
+    margin-top: 15px;
+    text-align: left;
+}
+
+.no-members {
+    color: #999;
+    font-style: italic;
     text-align: center;
-    margin: 0px auto 5px auto;
+    margin: 10px 0;
 }
 
-.members-box ul {
-    list-style: none;
-    padding: 0;
-    margin: 10px auto;
-}
-
-.members-box li {
+.member-tags {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.member-tag {
+    display: inline-flex;
     align-items: center;
-    background-color: #fff;
-    border: 1px solid #ff69b4;
-    border-radius: 6px;
-    padding: 6px 10px;
-    margin-bottom: 20px;
+    background-color: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    gap: 8px;
+}
+
+.member-tag span {
+    color: #333;
 }
 
 .remove-button{
-    display: inline-flex;
+    background-color: #ff4757;
+    border: none;
+    border-radius: 50%;
+    color: white;
+    width: 18px;
+    height: 18px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0;
-    padding: 4px 8px;
-    background-color: #ff69b4;
-    border: 1px solid #ff1493;
-    border-radius: 2px;
-    box-shadow: 2px 2px;
-    color: white;
+    transition: background-color 0.3s ease;
 }
 
 .remove-button:hover{
-    background-color: red;
+    background-color: #ff3742;
 }
 
-.message{
-    display: block;
-    text-align: center;
-    margin-bottom: 10px;
-    margin: 10px auto;
-}
 
-.message-input{
-    display: block;
-    margin: 10px auto;
-    width: 80%;
-    padding: 8px;
-    border-radius: 5px;
-    border: 1px solid #ff69b4;
-}
+
+
 
 
 .submit{
