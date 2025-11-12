@@ -27,7 +27,7 @@
 .form-section{
     align-items: center;
     border-style: solid;
-    border-color: #ff69b4;
+    border-color: #ffb6c1;
     border-width: 10px;
     border-radius: 10px;
     padding: 10px;
@@ -62,7 +62,7 @@
     flex: 1;
     padding: 12px;
     border-radius: 8px;
-    border: 2px solid #ff69b4;
+    border: 2px solid #ffb6c1;
     font-size: 1rem;
     box-sizing: border-box;
     max-width: 300px;
@@ -72,7 +72,7 @@
     flex: 1;
     padding: 12px;
     border-radius: 8px;
-    border: 2px solid #ff69b4;
+    border: 2px solid #ffb6c1;
     font-size: 1rem;
     box-sizing: border-box;
 }
@@ -104,12 +104,12 @@
 
 .member-input-container .member-input:focus {
     outline: none;
-    border-color: #ff69b4;
+    border-color: #ffb6c1;
 }
 
 .add-button{
     padding: 12px 20px;
-    background-color: #ff69b4;
+    background-color: #ffb6c1;
     border: none;
     border-radius: 8px;
     color: white;
@@ -121,7 +121,7 @@
 }
 
 .add-button:hover{
-    background-color: #ff1493;
+    background-color: #ff91a4;
 }
 
 .members-display {
@@ -188,15 +188,15 @@
     margin-bottom: 10px;
     margin: 10px auto;
     padding: 10px;
-    background-color: #ff69b4;
-    border: 1px solid #ff1493;
-    border-radius: 2px;
+    background-color: #ffb6c1;
+    border: 1px solid #ffb6c1;
+    border-radius: 8px;
     box-shadow: 2px 2px;
     color: white;
 }
 
 .submit:hover{
-    background-color: #ff1493;
+    background-color: #ff91a4;
 }
 
 .submit-response{
