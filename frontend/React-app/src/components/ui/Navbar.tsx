@@ -11,7 +11,7 @@ function Navbar() {
         Split Share
       </Link>
       <div className="nav-right">
-        <Link className="nav-link" to="/">Home</Link>
+        <Link className="nav-link" to="/dashboard">Dashboard</Link>
         {isSignedIn && (
           <div className="account-section">
             <span className="account-label">Account</span>
