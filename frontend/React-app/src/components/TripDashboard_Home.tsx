@@ -1,5 +1,6 @@
 import "../styles/TripDashboard.css";
 import TripDashboard_ViewTrips from "../components/TripDashboard_ViewTrips";
+import { useNavigate } from 'react-router-dom';
 
 interface Props {
   trips: {
@@ -12,6 +13,8 @@ interface Props {
 }
 
 function TripDashboard_Home(props: Props) {
+  const navigate = useNavigate();
+  
   return (
     <>
       <div className="trip-dashboard">
@@ -20,18 +23,10 @@ function TripDashboard_Home(props: Props) {
           <p className="dashboard-subtitle">
             Manage your group expenses and settlements
           </p>
-          <button className="create-trip-btn">Create New Trip</button>
+          <button className="create-trip-btn" onClick={() => navigate('/create-trip')}>Create New Trip</button>
         </div>
 
-        <TripDashboard_ViewTrips trips={props.trips} />
-
-        <div className="empty-state">
-          <div className="empty-content">
-            <h3>Start Your Next Trip</h3>
-            <p>Create a new trip to begin splitting expenses with friends</p>
-            <button className="create-first-trip-btn">Create Trip</button>
-          </div>
-        </div>
+        <TripDashboard_ViewTrips trips={props.trips} navigate={navigate} />
       </div>
     </>
   );

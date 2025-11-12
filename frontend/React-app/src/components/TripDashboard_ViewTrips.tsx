@@ -9,6 +9,7 @@ interface Props {
     members: number;
     cost: number;
   }[];
+  navigate: (path: string) => void;
 }
 
 function TripDashboard_ViewTrips(props: Props) {
@@ -17,7 +18,7 @@ function TripDashboard_ViewTrips(props: Props) {
       <div className="trips-section">
         <div className="trips-grid">
           {props.trips.map((item) => (
-            <div className="trip-card">
+            <div key={item.id} className="trip-card">
               <div className="trip-header">
                 <div className="trip-left">
                   <h3 className="trip-name">{item.name}</h3>
@@ -33,9 +34,16 @@ function TripDashboard_ViewTrips(props: Props) {
               </NavLink>
             </div>
           ))}
+          
+          <div className="empty-state">
+            <div className="empty-content">
+              <h3>Start Your Next Trip</h3>
+              <p>Create a new trip to begin splitting expenses with friends</p>
+              <button className="create-first-trip-btn" onClick={() => props.navigate('/create-trip')}>Create Trip</button>
+            </div>
+          </div>
         </div>
       </div>
-      ;
     </>
   );
 }
