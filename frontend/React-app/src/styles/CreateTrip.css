@@ -1,0 +1,195 @@
+@import url('https://fonts.googleapis.com/css2?family=Stack+Sans+Notch&display=swap');
+
+
+.create-trip {
+    min-height: 100vh;
+    background-color: #ffffff;
+    padding: 0;
+}
+
+.create-trip-header {
+    background-color: #ffffff;
+    padding: 4rem 5% 3rem 5%;
+    text-align: center;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.create-trip-title {
+    text-align: center;
+    font-family: "Stack Sans Notch", sans-serif;
+    font-size: 4rem;
+    font-weight: 400;
+    color: #333333;
+    margin-bottom: 1rem;
+    line-height: 1.1;
+}
+
+.form-section{
+    align-items: center;
+    border-style: solid;
+    border-color: #ff69b4;
+    border-width: 10px;
+    border-radius: 10px;
+    padding: 10px;
+    width: 50vw;
+    margin: 20px auto;
+}
+
+.destination{
+    text-align: center;
+    display: block;
+    margin: 10px auto 0px;
+    width: 80%;
+    padding: 8px;
+}
+
+.destination-input{
+    display: block;
+    margin: 10px auto;
+    width: 80%;
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #ff69b4;
+}
+
+.home-currency{
+    display: block;
+    text-align: center;
+    margin-bottom: 10px;
+    margin: 0px auto;
+}
+
+.home-currency-menu{
+    display: block;
+    margin: 10px auto;
+    width: 80%;
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #ff69b4;
+}
+
+.destination-currency{
+    display: block;
+    text-align: center;
+    margin-bottom: 10px;
+    margin: 10px auto;
+}
+
+.destination-currency-menu{
+    display: block;
+    margin: 10px auto;
+    width: 80%;
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #ff69b4;
+}
+
+.add-member{
+    display: block;
+    text-align: center;
+    margin: 1cqb auto;
+}
+
+.member-input{
+    display: block;
+    margin: 10px auto 0;
+    width: 80%;
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #ff69b4;
+}
+
+.add-button{
+    display: block;
+    text-align: center;
+    margin: 10px auto 0px;
+    padding: 7px;
+    background-color: #ff69b4;
+    border: 1px solid #ff1493;
+    border-radius: 2px;
+    color: white;
+}
+
+.add-button:hover{
+    background-color: #ff1493;
+}
+
+.added-members{
+    display: block;
+    text-align: center;
+    margin: 0px auto 5px auto;
+}
+
+.members-box ul {
+    list-style: none;
+    padding: 0;
+    margin: 10px auto;
+}
+
+.members-box li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #fff;
+    border: 1px solid #ff69b4;
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin-bottom: 20px;
+}
+
+.remove-button{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 4px 8px;
+    background-color: #ff69b4;
+    border: 1px solid #ff1493;
+    border-radius: 2px;
+    box-shadow: 2px 2px;
+    color: white;
+}
+
+.remove-button:hover{
+    background-color: red;
+}
+
+.message{
+    display: block;
+    text-align: center;
+    margin-bottom: 10px;
+    margin: 10px auto;
+}
+
+.message-input{
+    display: block;
+    margin: 10px auto;
+    width: 80%;
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #ff69b4;
+}
+
+
+.submit{
+    display: block;
+    text-align: center;
+    margin-bottom: 10px;
+    margin: 10px auto;
+    padding: 10px;
+    background-color: #ff69b4;
+    border: 1px solid #ff1493;
+    border-radius: 2px;
+    box-shadow: 2px 2px;
+    color: white;
+}
+
+.submit:hover{
+    background-color: #ff1493;
+}
+
+.submit-response{
+    font-family: "Stack Sans Notch", sans-serif;
+    font-size: 1rem;
+    text-align: center;
+}
