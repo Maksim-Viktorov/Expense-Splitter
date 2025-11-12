@@ -1,16 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import "../styles/ViewTrip.css";
 
-interface Props {
-  trip: {
-    id: number;
-    name: string;
-    status: string;
-    members: number;
-    cost: number;
-  };
-}
-
 function ViewTrip() {
   const navigate = useNavigate();
   const { tripId } = useParams();
