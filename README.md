@@ -2,7 +2,7 @@
 
 # Project Proposal
 
-[CurrencyExchange]
+[BillSettlement]
 
 ## Group Members
 
@@ -14,149 +14,58 @@
 * Siddhi Srivastav
   
 ## Main Idea:
-Our project is a Currency Exchanger app designed to assist users who need to exchange currencies efficiently. Travelers can use the app to access real-time exchange rates between their home currency and the local currency of their current location. Additionally, investors can explore historical exchange rate trends and statistics to gain deeper insights into market movements and make more informed financial decisions.
+Our project is a Bill Settlement App designed to help travelers split expenses efficiently during trips. Users create trip groups with home currency, location currency, and member nicknames. When adding expenses, users upload receipt photos which are parsed by Gemini AI into item blocks. Members drag items they purchased into their personal "pot" for processing. The app supports both "Dutch" (equal split) and "Individual Contribution" expense splitting, automatically calculating who owes whom at trip's end.
 
 ## User Stories:
 
-* As an online shopper, I want to be able to convert my home currency to a different currency so I will know how much a product from another country will cost me to buy.
-* As a currency trader, I want to see historical exchange rate graphs so that I can analyze trends before making a trade.
-* As a developer, I want to access a reliable exchange rate API so that conversion results are accurate and updated in real time.
-* As a casual user, I want a simple one-click conversion widget on the homepage so that I can get quick results without navigating through menus.
-* As a family provider, I want to use a currency conversion web app to send money to relatives in another country so that they can receive financial support quickly and securely in their local currency.
-
+* As a traveler, I want to create a new trip with home currency, location currency, and member nicknames, so that I can manage group expenses.
+* As a group member, I want to upload receipt photos when adding expenses, so that items can be automatically parsed.
+* As a user, I want to drag receipt items into my personal pot, so that I only pay for what I purchased.
+* As a group member, I want to choose between "Dutch" or "Individual Contribution" splitting, so that expenses are divided appropriately.
+* As a user, I want to specify who paid for each expense, so that the settlement algorithm can calculate final balances.
+* As a traveler, I want automatic currency conversion to home currency, so that final settlements are in familiar terms.
 
 ## Navigation Structure:
 
-* Sign Up/Login - User authentication
-* Home Page - a welcoming page after login
-  * Quick Converter - jumps to currency converter page
-  * Statistics - jumps to stats page
-* Quick Converter - Displays current conversion rate between home and local currency.
-* Statistics - offer historical rate information in various forms of graph.
+* Sign Up/Login - User authentication via Clerk
+* Home Page - Display user's trips
+  * Create New Trip - Set home currency, location currency, member nicknames
+* Trip View - Show trip details and expenses incurred by each member thus far
+  * Add New Expense - Choose Dutch/Individual splitting
+* Receipt Processing - Upload photo, Gemini parses items
+* Item Allocation - Drag items to personal pots
+* Settlement View - Final calculations of who owes whom
 
 ```mermaid
 graph TD
-    Login[Login] --> HomePage
-
-    subgraph HomePage
-        QuickConverterButton
-        StatisticsButton 
-        SignoutButton
-    end
-    QuickConverterButton --> QuickConverter
-    StatisticsButton --> Statistics
-    SignoutButton --> Login
-
-    subgraph QuickConverter[QuickConverter]
-        ConversionWidget
-    end
-
-    subgraph Statistics[Statistics]
-        Graphs
-    end
+    Login[Login] --> HomePage[Home Page]
+    HomePage --> CreateTrip[Create New Trip]
+    HomePage --> TripView[Trip View]
+    TripView --> AddExpense[Add New Expense]
+    AddExpense --> SplitChoice[Choose Dutch/Individual]
+    SplitChoice -->|Dutch| WhoPaid[Enter Amount & Who Paid]
+    SplitChoice -->|Individual| ReceiptUpload[Upload Receipt Photo]
+    ReceiptUpload --> ItemAllocation[Drag Items to Pots]
+    WhoPaid --> TripView
+    ItemAllocation --> TripView
+    TripView --> Settlement[Settlement View]
 ```
 
 ## Backends
 
 * Database
     * Type: MariaDB
-    * Purpose: User authentication information(password, home currency...) 
+    * Purpose: Store user data, trips, members, and expense entries
+    * Tables: 
+        * Account: Id, Email, Password, Home Currency
+        * Trips: Account Id, Trip name, Location Currency, Home Currency
+        * Members: Trip Id, Nickname
+        * Entries: Trip Id, Account Id, Amount, Currency, Type, Description, Receipt Data
 
 * External Services/APIs
-    * Open Exchange Rates API – Provides real-time and historical currency exchange rates.
-    * Google Maps API / GPS API – Detects the user’s current location to automatically suggest the local currency.
-    * Chart.js / Recharts API – Visualizes exchange rate trends and fluctuations over time.
+    * Currency Exchange API – Real-time currency conversion rates
+    * Clerk.com – User authentication and management
+    * Gemini AI API – Receipt parsing and item extraction
 
-* AI Framework
-    * OpenAI API – Generates personalized exchange insights or travel recommendations based on user behavior.
-
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.scss.tcd.ie/csu33012-2526-group19/csu33012-2526-project19.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab.scss.tcd.ie/csu33012-2526-group19/csu33012-2526-project19/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+* Core Algorithm
+    * Settlement calculation system to determine who owes whom based on expenses and payments
