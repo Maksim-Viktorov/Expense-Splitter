@@ -72,7 +72,7 @@ graph TD
 
 ## Installation
 
-1. Clone the repository
+1. Clone the repository locally, as Coder has some problems with docker.
 
 2. * Start the backend by navigating to backend folder. Start the database using Docker first and then run the application.
    * Note that for MVP, the secrets for currency exchange API and Gemini is hidden. For now the related endpoints are unreachable.
