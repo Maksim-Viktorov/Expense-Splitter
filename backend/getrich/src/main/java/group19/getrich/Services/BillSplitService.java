@@ -12,6 +12,22 @@ import group19.getrich.Models.*;
 @Service
 public class BillSplitService {
 
+    public Map<String,Double> getNetBalance(List<Expense> expenses){
+        Map<String, Double> netBalance = new HashMap<>();   //store net balance of each participant
+
+        for(Expense expense : expenses){
+            String payer = expense.getPayer();
+            List<String> participants = expense.getParticipants();
+            double total = expense.getAmount();
+            double share = total / participants.size(); //calculate share
+            netBalance.put(payer, netBalance.getOrDefault(payer,0.0)+total); //payer gets total amount first
+            for(String participant : participants){
+                netBalance.put(participant, netBalance.getOrDefault(participant,0.0)-share); //each participant pays their share (can include or not include payer)
+            }
+        }
+        return netBalance;  //return map of net balances
+    }
+
     public List<Transaction> splitBillMinimum(List<Expense> expenses){  //using getMinCash algorithm, miminze number of transactions
         
         Map<String, Double> netBalance = new HashMap<>();   //store net balance of each participant
@@ -92,4 +108,5 @@ public class BillSplitService {
         }
         return result;  //return list of transactions
     }
+
 }
