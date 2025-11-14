@@ -12,7 +12,7 @@ Blank currently
 
 ## 1. To create a temporary session (This will evolve into database sessions, but endpoint address should remain the same)
 
-### **POST [/api/sessions](http://localhost:8080/api/bill-split/createSession)**
+### **POST (http://localhost:8080/api/bill-split/createSession)**
 Creates a new session. The Session ID will start from 1 and increases every time you call this endpoint.
 
 **Response:**
@@ -29,7 +29,7 @@ Creates a new session. With this POST you can decide the session ID yourself, bu
 
 ## 2. Expenses
 
-### **GET /api/sessions/{sessionId}/expenses**
+### **GET (http://localhost:8080/api/bill-split/{sessionID}/getExpenses)**
 Returns all expenses belonging to a session.
 
 **Response:**
@@ -37,7 +37,7 @@ Returns all expenses belonging to a session.
 
 ---
 
-### **POST (http://localhost:8080/api/bill-split/{sessionID}/expenses)**
+### **POST (http://localhost:8080/api/bill-split/{sessionID}/addExpenses)**
 Adds a new expense to a session.
 In the headers, add a key-value pair : Content-Type : application/json.
 And send a json in the same format as below:
@@ -71,7 +71,7 @@ Returns each user's net balance. This calculates net balance of each member rega
 
 ---
 
-### **GET (http://localhost:8080/api/bill-split/{sessionId}/getNet)**
+### **GET (http://localhost:8080/api/bill-split/{sessionId}/minimum)**
 Returns the minimum settlement transactions.
 
 **Response:**
@@ -143,5 +143,4 @@ Returns a json as below
 
 
 
-(Feel free to add more sections such as Users, Auth, Health Check, etc.)
-
+(To be continued..)
