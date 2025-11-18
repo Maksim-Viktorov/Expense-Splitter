@@ -1,11 +1,7 @@
 stages:
-  - build
   - test
 
-
-# Job definition
-hello_world_job:
-  stage: build
+basic_test_job:
+  stage: test
   script:
-    - echo "Hello from the build stage!"
-    - echo "The code is being compiled or prepared now."
+    - echo "Pipeline successfully triggered on the feature branch!"
