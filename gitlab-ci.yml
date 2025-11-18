@@ -1,7 +1,10 @@
 stages:
-  - test
+  - connection_test
 
-basic_test_job:
-  stage: test
+runner_test_job:
+  stage: connection_test
+  # This explicitly tells the job to require no tags, making it available 
+  # to the untagged shared runner you confirmed earlier.
+  tags: [] 
   script:
-    - echo "Pipeline successfully triggered on the feature branch!"
+    - echo "RUNNER CONNECTION TEST SUCCESSFUL"
