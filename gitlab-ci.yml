@@ -1,0 +1,11 @@
+stages:
+  - build
+  - test
+
+
+# Job definition
+hello_world_job:
+  stage: build
+  script:
+    - echo "Hello from the build stage!"
+    - echo "The code is being compiled or prepared now."
