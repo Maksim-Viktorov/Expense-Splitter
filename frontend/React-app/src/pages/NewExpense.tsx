@@ -11,6 +11,9 @@ const NewExpense: React.FC = () => {
   const [totalBill, setTotalBill] = useState('');
   const [whoPaid, setWhoPaid] = useState('');
   const [receipt, setReceipt] = useState<File | null>(null);
+  const [parseReceipt, setParseReceipt] = useState<File | null>(null);
+  
+
 
   // Mock data - replace with actual trip data
   const tripMembers = ['Alice', 'Bob', 'Charlie', 'Diana'];
@@ -21,6 +24,30 @@ const NewExpense: React.FC = () => {
       setReceipt(e.target.files[0]);
     }
   };
+
+  const handleParseReceipt = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || !e.target.files[0]){
+      return;
+    }
+
+    const receipt = e.target.files[0];
+    setParseReceipt(receipt);
+
+    const data = new FormData();
+    data.append("receipt", receipt);
+
+    try{
+      const response = await fetch("/api/gemini/parse-receipt", {
+        method: "POST",
+        body: data,
+      });
+
+      const result = await response.json();
+    } catch (err: any){
+    }
+  };
+
+
 
   const handleSave = () => {
     // Handle save logic here
@@ -124,6 +151,23 @@ const NewExpense: React.FC = () => {
                 </label>
               </div>
             </div>
+          </>
+        )}
+
+        {splitType == 'individual' && (
+          <>
+          <div className="receipt-parse">
+           <h4>Upload Receipt</h4>
+           <div className="file-upload">
+            <input
+              type="file"
+              id="receipt"
+              accept="image/*"
+              onChange={handleParseReceipt}
+              className="file-input"
+            />
+           </div>
+          </div>
           </>
         )}
 
