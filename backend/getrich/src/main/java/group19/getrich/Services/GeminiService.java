@@ -1,16 +1,32 @@
 package group19.getrich.Services;
 
+import java.io.IOException;
+import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.http.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import group19.getrich.Models.ReceiptParseResult;
 
 
 @Service
 public class GeminiService {
     private final String apiKey;   //gemini api key
     private final RestTemplate restTemplate;
+    @Autowired
+    private ObjectMapper objectMapper;
 
     GeminiService() {
         this.apiKey = System.getenv("GEMINI_API_KEY");   //environment variable
@@ -44,6 +60,78 @@ public class GeminiService {
 
     }
 
+    public ReceiptParseResult parseReceipt(MultipartFile receipt) throws IOException{
+        String prompt = """
+                You are a structured data extractor for receipts.
+        I will give you an image of a receipt.
+        Return ONLY one JSON object with the following fields:
+
+        {
+          "expense_name": string or null,
+          "total": number or null,
+          "currency": string or null,
+          "line_items": [
+            {
+              "name": string,
+              "quantity": number or null,
+              "unit_price": number or null,
+              "line_total": number or null
+            }
+          ]
+        }
+
+        Rules:
+        - If a field is missing or unclear, set it to null.
+        - Use plain numbers for money.
+        - total must be the final amount paid.
+        - Return ONLY the JSON object. No explanation.
+                """;
+
+        byte[] bytes = receipt.getBytes();
+        
+        String base64 = Base64.getEncoder().encodeToString(bytes);
+        Map<String, Object> inlineData = Map.of(
+            "mime_type", receipt.getContentType(),
+            "data", base64
+        );
+
+        Map<String, Object> text = Map.of("text", prompt);
+        Map<String, Object> image = Map.of("inline_data", inlineData);
+        Map<String, Object> content = Map.of("parts", List.of(text, image));
+        Map<String, Object> requestBody = Map.of("contents", List.of(content));
+
+        String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("x-goog-api-key", apiKey);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+
+        try {
+            ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
+
+            if(!response.getStatusCode().is2xxSuccessful()){
+                throw new RuntimeException("API error: " + response.getStatusCode());
+            }
+            String body = response.getBody();
+
+            JsonNode origin = objectMapper.readTree(body);
+            JsonNode texts = origin
+                .path("candidates")
+                .path(0)
+                .path("content")
+                .path("parts")
+                .path(0)
+                .path("text");
+            
+            String modelJSON = texts.asText();
+
+            return objectMapper.readValue(modelJSON, ReceiptParseResult.class);
+        } catch (Exception e) {
+            throw new RuntimeException("Error calling API" + e.getMessage(), e);
+        }
+    }
 //     curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" \
 //   -H "x-goog-api-key: $GEMINI_API_KEY" \
 //   -H 'Content-Type: application/json' \
