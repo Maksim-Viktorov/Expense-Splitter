@@ -3,17 +3,8 @@ stages:
 
 build-job:
   stage: build
+  image: maven:3.9.6-eclipse-temurin-17
+  tags:
+    - docker
   script:
-
-    - curl -s "https://get.sdkman.io" | bash
-
-    - source "$HOME/.sdkman/bin/sdkman-init.sh"
-
-    - sdk install java 17.0.10-tem
-
-    - sdk install maven
-
-    - java -version
-    - mvn -version
-
     - mvn -B -DskipTests clean package
