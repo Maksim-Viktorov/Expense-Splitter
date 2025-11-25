@@ -1,10 +1,12 @@
 stages:
-  - connection_test
+  - build
 
-runner_test_job:
-  stage: connection_test
-  # This explicitly tells the job to require no tags, making it available 
-  # to the untagged shared runner you confirmed earlier.
-  tags: [] 
+build-job:
+  stage: build
+  image: maven:3.9.6-eclipse-temurin-17
+  tags:
+    - docker
   script:
-    - echo "RUNNER CONNECTION TEST SUCCESSFUL"
+    - cd backend
+    - cd getrich
+    - mvn -B -DskipTests clean package
