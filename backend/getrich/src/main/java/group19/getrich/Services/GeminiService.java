@@ -73,7 +73,6 @@ public class GeminiService {
           "line_items": [
             {
               "name": string,
-              "quantity": number or null,
               "unit_price": number or null,
               "line_total": number or null
             }
@@ -85,6 +84,7 @@ public class GeminiService {
         - Use plain numbers for money.
         - total must be the final amount paid.
         - Return ONLY the JSON object. No explanation.
+        - If the quantity is more than 1, expand it into multiple separate items
                 """;
 
         byte[] bytes = receipt.getBytes();
