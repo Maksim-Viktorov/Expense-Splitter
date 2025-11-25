@@ -1,18 +1,19 @@
-# the image line tells the ci/cd runner to nun all CI jobs inside a Docker container that already has Maven + Java 17 installed.
-# the build job cleans by deleting old build files and packages by compilng the whole app into a JAR file
-image: maven:3.9.6-eclipse-temurin-17
-
-
 stages:
   - build
-  - test
-  - deploy
-
-cache:
-  paths:
-    - .m2/repository
 
 build-job:
   stage: build
   script:
+
+    - curl -s "https://get.sdkman.io" | bash
+
+    - source "$HOME/.sdkman/bin/sdkman-init.sh"
+
+    - sdk install java 17.0.10-tem
+
+    - sdk install maven
+
+    - java -version
+    - mvn -version
+
     - mvn -B -DskipTests clean package
