@@ -5,6 +5,13 @@ import '../styles/NewExpense.css';
 const NewExpense: React.FC = () => {
   const navigate = useNavigate();
   const { tripId } = useParams();
+
+  type ReceiptItem = {
+  id: string;
+  name: string;
+  unit_price: number | null;
+  line_total: number | null;
+  };
   
   const [expenseName, setExpenseName] = useState('');
   const [splitType, setSplitType] = useState<'dutch' | 'individual'>('dutch');
@@ -12,8 +19,14 @@ const NewExpense: React.FC = () => {
   const [whoPaid, setWhoPaid] = useState('');
   const [receipt, setReceipt] = useState<File | null>(null);
   const [parseReceipt, setParseReceipt] = useState<File | null>(null);
-  
-
+  const [receiptItems, setReceiptItems] = useState<ReceiptItem[]>([]);
+  const item = {
+    id: "", 
+    name: "", 
+    quantity:null, 
+    unit_price:null, 
+    line_total:null
+  };
 
   // Mock data - replace with actual trip data
   const tripMembers = ['Alice', 'Bob', 'Charlie', 'Diana'];
@@ -43,6 +56,21 @@ const NewExpense: React.FC = () => {
       });
 
       const result = await response.json();
+      const backendItems = result.line_items;
+      const convertedItems = [];
+      for(let i = 0; i < backendItems.length; i++){
+        const og = backendItems[i];
+        const newItem = {
+          id: `item-${i}`,
+          name: og.name,
+          unit_price: og.unit_price,
+          line_total: og.line_total
+        };
+
+        convertedItems.push(newItem);
+      }
+
+      setReceiptItems(convertedItems);
     } catch (err: any){
     }
   };
@@ -166,6 +194,19 @@ const NewExpense: React.FC = () => {
               onChange={handleParseReceipt}
               className="file-input"
             />
+           </div>
+           <div className="items-container">
+            <h4>Items</h4>
+            <div className="item-list">
+              {receiptItems.map((item) => (
+                <div className="item-row" key={item.id}>
+                  <span>{item.name}</span>
+                  <span>
+                    {item.line_total !== null ? item.line_total : 0} {destinationCurrency}
+                  </span>
+                </div>
+              ))}
+            </div>
            </div>
           </div>
           </>
