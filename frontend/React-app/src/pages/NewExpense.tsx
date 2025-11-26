@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import '../styles/NewExpense.css';
 
+
 const NewExpense: React.FC = () => {
   const navigate = useNavigate();
   const { tripId } = useParams();
@@ -20,14 +21,7 @@ const NewExpense: React.FC = () => {
   const [receipt, setReceipt] = useState<File | null>(null);
   const [parseReceipt, setParseReceipt] = useState<File | null>(null);
   const [receiptItems, setReceiptItems] = useState<ReceiptItem[]>([]);
-  const item = {
-    id: "", 
-    name: "", 
-    quantity:null, 
-    unit_price:null, 
-    line_total:null
-  };
-
+  const [issues, setIssues] = useState<Record<string, string | null>>({});
   // Mock data - replace with actual trip data
   const tripMembers = ['Alice', 'Bob', 'Charlie', 'Diana'];
   const destinationCurrency = 'EUR';
@@ -75,6 +69,19 @@ const NewExpense: React.FC = () => {
     }
   };
 
+  const handleDragStart = (e: React.DragEvent<HTMLDivElement>, itemId: string) => {
+    e.dataTransfer.setData("text", itemId);
+  }
+
+  const handleOnDrop = (e: React.DragEvent<HTMLDivElement>, member: string) => {
+    e.preventDefault();
+    const itemId = e.dataTransfer.getData("text");
+    setIssues((prev) => ({
+      ...prev,
+      [itemId]: member,
+    }));
+  };
+
 
 
   const handleSave = () => {
@@ -84,7 +91,8 @@ const NewExpense: React.FC = () => {
       splitType,
       totalBill,
       whoPaid,
-      receipt
+      receipt,
+      issues
     });
     navigate(`/trip/${tripId}`);
   };
@@ -199,11 +207,38 @@ const NewExpense: React.FC = () => {
             <h4>Items</h4>
             <div className="item-list">
               {receiptItems.map((item) => (
-                <div className="item-row" key={item.id}>
+                <div className="item" key={item.id} draggable onDragStart={(e) => handleDragStart(e, item.id)}>
                   <span>{item.name}</span>
                   <span>
                     {item.line_total !== null ? item.line_total : 0} {destinationCurrency}
                   </span>
+                </div>
+              ))}
+            </div>
+            <div className="drop-zones">
+              {tripMembers.map((member) => (
+                <div className="member-zone" key={member} onDragOver={(e) => e.preventDefault()} onDrop={(e) => handleOnDrop(e, member)}>
+                  <h5>{member}</h5>
+                  {receiptItems
+                    .filter((item) => issues[item.id] === member)
+                    .map((item) => (
+                      <div key={item.id} className="member-item">  
+                      <span>{item.name}</span>
+                      <span>
+                        {item.line_total ?? 0} {destinationCurrency}
+                      </span>
+                      </div>
+                    ))}
+                    <div className="member-total">
+                      Total:&nbsp;
+                      {receiptItems
+                      .filter((item) => issues[item.id] === member)
+                      .reduce(
+                        (sum, item) => sum + (item.line_total ?? 0),
+                        0
+                      )}
+                      {destinationCurrency}
+                    </div>
                 </div>
               ))}
             </div>
