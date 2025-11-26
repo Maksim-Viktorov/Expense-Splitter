@@ -3,6 +3,7 @@ package group19.getrich.Controllers;
 import java.io.IOException;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,6 +16,7 @@ import group19.getrich.Services.GeminiService;
 
 @RestController
 @RequestMapping("/api/gemini")
+@CrossOrigin(origins = "http://localhost:5173")
 public class GeminiController {
 
     private final GeminiService geminiService;
