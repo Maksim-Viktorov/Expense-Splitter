@@ -45,13 +45,35 @@ const NewExpense: React.FC = () => {
     setIsParsing(true);
 
     try{
-      const response = await fetch("/api/gemini/parse-receipt", {
+      const response = await fetch("http://localhost:8080/api/gemini/parse-receipt", {
         method: "POST",
         body: data,
       });
 
-      const result = await response.json();
-      const backendItems = result.line_items;
+      type LineItem = {
+        name: string;
+        unit_price: number | null;
+        line_total: number | null;
+      };
+
+      type Result = {
+        expense_name?: string | null;
+        total?: number | null;
+        currency?: string | null;
+        line_items?: LineItem[];
+        items?: LineItem[];
+      };
+
+      const result: Result = await response.json();
+      console.log("Backend result:", result);
+
+      if (result.expense_name) {
+        setExpenseName(result.expense_name);
+      }
+
+      const backendItems = (result.line_items ?? result.items ?? []) as LineItem[];
+
+      console.log("Backend items:", backendItems);
       const convertedItems = [];
       for(let i = 0; i < backendItems.length; i++){
         const og = backendItems[i];
