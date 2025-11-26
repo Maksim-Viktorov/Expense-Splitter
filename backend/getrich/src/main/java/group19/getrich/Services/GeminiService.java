@@ -80,6 +80,9 @@ public class GeminiService {
         }
 
         Rules:
+        - DO NOT use backticks (`` ` ``), code blocks, markdown, or explanations.
+        - DO NOT wrap the JSON in ```json or any other code fences.
+        - Output MUST begin with { and end with }.
         - If a field is missing or unclear, set it to null.
         - Use plain numbers for money.
         - total must be the final amount paid.
