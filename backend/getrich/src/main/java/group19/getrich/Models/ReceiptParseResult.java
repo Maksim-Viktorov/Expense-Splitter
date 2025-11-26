@@ -2,14 +2,30 @@ package group19.getrich.Models;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class ReceiptParseResult {
+
+    @JsonProperty("expense_name")
     private String expenseName;
+
+    @JsonProperty("total")
     private double total;
+
+    @JsonProperty("currency")
     private String currency;
-    private static class Item{
+
+    @JsonProperty("line_items")
+    private List<LineItem> items;
+
+    public static class LineItem{
+        @JsonProperty("name")
         private String name;
-        private int quantity;
+
+        @JsonProperty("unit_price")
         private double unitPrice;
+
+        @JsonProperty("line_total")
         private double itemTotal;
 
         public String getName(){
@@ -17,14 +33,6 @@ public class ReceiptParseResult {
         }
         public void setName(String name){
             this.name = name;
-        }
-
-        public int getQuantity(){
-            return quantity;
-        }
-
-        public void setQuantity(int quantity){
-            this.quantity = quantity;
         }
 
         public double getUnitPrice(){
@@ -68,13 +76,12 @@ public class ReceiptParseResult {
         this.currency = currency;
     }
 
-    private List<Item> items;
 
-    public List<Item> getItems(){
+    public List<LineItem> getItems(){
         return items;
     }
 
-    public void setItems(List<Item> items){
+    public void setItems(List<LineItem> items){
         this.items = items;
     }
 }
