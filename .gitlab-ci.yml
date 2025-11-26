@@ -14,5 +14,9 @@ build-job:
 
 test:
   stage: test
+  image: maven:3.9.6-eclipse-temurin-21
+  tags:
+    - docker
   script:
+    - cd backend/getrich
     - mvn -B test
