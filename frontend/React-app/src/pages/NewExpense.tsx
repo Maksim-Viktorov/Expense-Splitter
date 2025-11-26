@@ -22,6 +22,7 @@ const NewExpense: React.FC = () => {
   const [parseReceipt, setParseReceipt] = useState<File | null>(null);
   const [receiptItems, setReceiptItems] = useState<ReceiptItem[]>([]);
   const [issues, setIssues] = useState<Record<string, string | null>>({});
+  const [isParsing, setIsParsing] = useState(false);
   // Mock data - replace with actual trip data
   const tripMembers = ['Alice', 'Bob', 'Charlie', 'Diana'];
   const destinationCurrency = 'EUR';
@@ -32,16 +33,16 @@ const NewExpense: React.FC = () => {
     }
   };
 
-  const handleParseReceipt = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || !e.target.files[0]){
+  const handleParseClick = async () => {
+    if (!parseReceipt){
       return;
     }
 
-    const receipt = e.target.files[0];
-    setParseReceipt(receipt);
-
+    const file = parseReceipt;
     const data = new FormData();
-    data.append("receipt", receipt);
+    data.append("receipt", file);
+
+    setIsParsing(true);
 
     try{
       const response = await fetch("/api/gemini/parse-receipt", {
@@ -67,6 +68,7 @@ const NewExpense: React.FC = () => {
       setReceiptItems(convertedItems);
     } catch (err: any){
     }
+    setIsParsing(false);
   };
 
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>, itemId: string) => {
@@ -197,12 +199,35 @@ const NewExpense: React.FC = () => {
            <div className="file-upload">
             <input
               type="file"
-              id="receipt"
+              id="parse-receipt"
               accept="image/*"
-              onChange={handleParseReceipt}
+              onChange={(e) => {
+                if (e.target.files && e.target.files[0]){
+                  setParseReceipt(e.target.files[0]);
+                }
+              }}
               className="file-input"
+              disabled={isParsing}
             />
+            <label htmlFor="parse-receipt" className="file-label">
+              {parseReceipt ? parseReceipt.name : 'Upload receipt photo'}
+            </label>
            </div>
+           <button 
+           className="parse-button"
+           onClick={() => handleParseClick()}
+           disabled={!parseReceipt || isParsing}
+           >
+            {isParsing ? "Parsing..." : "Parse Receipt"}
+           </button>
+           {isParsing && (
+            <div className="receipt-loading">
+              <div className="receipt-spinner"/>
+                <span>Parsing receipt...</span>
+              </div>
+           )}
+
+           {!isParsing && (
            <div className="items-container">
             <h4>Items</h4>
             <div className="item-list">
@@ -243,6 +268,7 @@ const NewExpense: React.FC = () => {
               ))}
             </div>
            </div>
+           )}
           </div>
           </>
         )}
