@@ -2,6 +2,7 @@ package group19.getrich.Controllers;
 
 import java.io.IOException;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -10,14 +11,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import group19.getrich.Models.ReceiptParseResult;
 import group19.getrich.Services.GeminiService;
 
 @RestController
 @RequestMapping("/api/gemini")
 public class GeminiController {
+
     private final GeminiService geminiService;
-    
+
     public GeminiController(GeminiService geminiService) {
         this.geminiService = geminiService;
     }
@@ -28,7 +29,14 @@ public class GeminiController {
     }
 
     @PostMapping("/parse-receipt")
-    public ReceiptParseResult parseReceipt(@RequestParam("receipt") MultipartFile receipt) throws IOException{
-        return geminiService.parseReceipt(receipt);
+    public ResponseEntity<?> parseReceipt(
+            @RequestParam("receipt") MultipartFile receipt
+    ) throws IOException {
+        System.out.println("Received file: " + receipt.getOriginalFilename());
+
+        // Temporary stubbed data so we know the endpoint + frontend work
+        var result = geminiService.parseReceipt(receipt);
+        return ResponseEntity.ok(result);
+
     }
 }
