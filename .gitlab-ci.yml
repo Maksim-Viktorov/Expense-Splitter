@@ -10,3 +10,8 @@ build-job:
     - cd backend
     - cd getrich
     - mvn -B -DskipTests clean package
+
+test:
+  stage: test
+  script:
+    - mvn -B test
