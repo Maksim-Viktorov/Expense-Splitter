@@ -1,4 +1,4 @@
-package group19.getrich.Services;
+package group19.getrich.services;
 
 import java.util.Map;
 

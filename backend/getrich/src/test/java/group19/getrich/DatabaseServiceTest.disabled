@@ -1,0 +1,393 @@
+/*
+package group19.getrich.Services;
+
+import group19.getrich.Models.*;
+import group19.getrich.Repositories.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.test.annotation.Rollback;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import group19.getrich.dtos.ExpenseInput;
+import group19.getrich.dtos.ItemInput;
+import group19.getrich.dtos.AssignationInput;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest
+public class DatabaseServiceTest {
+
+    @Autowired
+    private DatabaseService db;
+
+    @Autowired
+    private UserRepository userRepo;
+
+    @Autowired
+    private TripRepository tripRepo;
+
+    @Autowired
+    private MemberRepository memberRepo;
+
+    @Autowired
+    private ExpenseRepository expenseRepo;
+
+    @Autowired
+    private ItemRepository itemRepo;
+
+    @Autowired
+    private AssignationRepository assignRepo;
+
+    @Test
+    @Transactional
+    @Rollback(false)
+    void testFullFlow_trip_expense_assignations() {
+        //
+        // 1) Create User
+        //
+        db.addUser("john");
+        User user = userRepo.findByUsername("john").orElseThrow();
+        assertThat(user.getId()).isNotNull();
+
+
+        //
+        // 2) Create Trip with members
+        //
+        Trip trip = new Trip();
+        trip.setDescription("Ski Trip");
+        trip.setHomeCurrency("USD");
+        trip.setLocationCurrency("EUR");
+        trip.setDateTime(LocalDateTime.now());
+
+        Member m1 = new Member();
+        m1.setNickname("Alice");
+
+        Member m2 = new Member();
+        m2.setNickname("Bob");
+
+        Trip savedTrip = db.createTripForUser(user.getId(), trip, List.of(m1, m2));
+
+        assertThat(savedTrip.getId()).isNotNull();
+        assertThat(savedTrip.getMembers()).hasSize(2);
+
+
+        //
+        // 3) Create Expense with Items
+        //
+        ExpenseInput expenseInput = new ExpenseInput();
+        expenseInput.setDateTime(LocalDateTime.now());
+        expenseInput.setTotalAmount(new BigDecimal("20.00"));
+        expenseInput.setEqualSplit(false);
+        expenseInput.setDescription("Groceries");
+
+        ItemInput item1 = new ItemInput();
+        item1.setDescription("Apple");
+        item1.setPrice(new BigDecimal("3.00"));
+        item1.setQuantity(2);
+
+        ItemInput item2 = new ItemInput();
+        item2.setDescription("Bread");
+        item2.setPrice(new BigDecimal("4.00"));
+        item2.setQuantity(1);
+
+        expenseInput.setItems(List.of(item1, item2));
+
+        // use Alice as payer
+        Member payer = memberRepo.findByTripIdAndNickname(savedTrip.getId(), "Alice")
+                .orElseThrow();
+
+        Expense expense = db.createExpense(savedTrip.getId(), payer.getId(), expenseInput);
+
+        assertThat(expense.getId()).isNotNull();
+        assertThat(expense.getItems()).hasSize(2);
+        //
+        // 4) Add Assignations
+        //
+        AssignationInput a1 = new AssignationInput();
+        a1.setNickname("Alice");
+        a1.setItemDescription("Apple");
+        a1.setQuantity(1);
+
+        AssignationInput a2 = new AssignationInput();
+        a2.setNickname("Bob");
+        a2.setItemDescription("Apple");
+        a2.setQuantity(1);
+
+        AssignationInput a3 = new AssignationInput();
+        a3.setNickname("Bob");
+        a3.setItemDescription("Bread");
+        a3.setQuantity(1);
+
+        db.addAssignations(expense.getId(), List.of(a1, a2, a3));
+
+        List<Assignation> allAssigns = assignRepo.findByItemExpenseId(expense.getId());
+        assertThat(allAssigns).hasSize(3);
+
+
+        //
+        // 5) getAssignationsForMember
+        //
+        List<Assignation> bobAssigns =
+                db.getAssignationsForMember(expense.getId(), "Bob");
+
+        assertThat(bobAssigns).hasSize(2);
+        assertThat(bobAssigns.get(0).getMember().getNickname()).isEqualTo("Bob");
+
+
+        //
+        // 6) Cascading delete test (delete expense -> items + assignations gone)
+        //
+        Long expId = expense.getId();
+        db.deleteExpense(expId);
+
+        assertThat(expenseRepo.findById(expId)).isEmpty();
+        assertThat(itemRepo.findByExpenseId(expId)).isEmpty();
+        assertThat(assignRepo.findByItemExpenseId(expId)).isEmpty();
+    }
+}
+
+package group19.getrich;
+
+import group19.getrich.Models.*;
+import group19.getrich.Repositories.*;
+import group19.getrich.Services.DatabaseService;
+import group19.getrich.dtos.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.Rollback;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest
+public class DatabaseServiceTest {
+
+    @Autowired
+    private DatabaseService db;
+
+    @Autowired
+    private UserRepository userRepo;
+
+    @Autowired
+    private TripRepository tripRepo;
+
+    @Autowired
+    private MemberRepository memberRepo;
+
+    @Autowired
+    private ExpenseRepository expenseRepo;
+
+    @Autowired
+    private ItemRepository itemRepo;
+
+    @Autowired
+    private AssignationRepository assignRepo;
+
+    // -----------------------------
+    // 1) User creation test
+    // -----------------------------
+    @Test
+    @Transactional
+    @Rollback(false)
+    void testAddUser() {
+        db.addUser("john");
+        User user = userRepo.findByUsername("john").orElseThrow();
+        assertThat(user.getId()).isNotNull();
+        assertThat(user.getUsername()).isEqualTo("john");
+    }
+
+    // -----------------------------
+    // 2) Trip creation with members
+    // -----------------------------
+    @Test
+    @Transactional
+    @Rollback(false)
+    void testCreateTripWithMembers() {
+        User user = new User();
+        user.setUsername("alice");
+        userRepo.save(user);
+
+        Trip trip = new Trip();
+        trip.setDescription("Ski Trip");
+        trip.setHomeCurrency("USD");
+        trip.setLocationCurrency("EUR");
+        trip.setDateTime(LocalDateTime.now());
+
+        Member m1 = new Member();
+        m1.setNickname("Alice");
+
+        Member m2 = new Member();
+        m2.setNickname("Bob");
+
+        Trip savedTrip = db.createTripForUser(user.getId(), trip, List.of(m1, m2));
+
+        assertThat(savedTrip.getId()).isNotNull();
+        assertThat(savedTrip.getMembers()).hasSize(2);
+    }
+
+    // -----------------------------
+    // 3) Expense with items
+    // -----------------------------
+    @Test
+    @Transactional
+    @Rollback(false)
+    void testCreateExpenseWithItems() {
+        User user = new User();
+        user.setUsername("mike");
+        userRepo.save(user);
+
+        Trip trip = new Trip();
+        trip.setDescription("Weekend Trip");
+        trip.setHomeCurrency("USD");
+        trip.setLocationCurrency("EUR");
+        trip.setDateTime(LocalDateTime.now());
+
+        Member member = new Member();
+        member.setNickname("John");
+        Trip savedTrip = db.createTripForUser(user.getId(), trip, List.of(member));
+
+        Member payer = memberRepo.findByTripIdAndNickname(savedTrip.getId(), "John").orElseThrow();
+
+        ExpenseInput expenseInput = new ExpenseInput();
+        expenseInput.setDateTime(LocalDateTime.now());
+        expenseInput.setTotalAmount(new BigDecimal("20.00"));
+        expenseInput.setEqualSplit(false);
+        expenseInput.setDescription("Groceries");
+
+        ItemInput item1 = new ItemInput();
+        item1.setDescription("Apple");
+        item1.setPrice(new BigDecimal("3.00"));
+        item1.setQuantity(2);
+
+        ItemInput item2 = new ItemInput();
+        item2.setDescription("Bread");
+        item2.setPrice(new BigDecimal("4.00"));
+        item2.setQuantity(1);
+
+        expenseInput.setItems(List.of(item1, item2));
+
+        Expense expense = db.createExpense(savedTrip.getId(), payer.getId(), expenseInput);
+
+        assertThat(expense.getId()).isNotNull();
+        assertThat(expense.getItems()).hasSize(2);
+        assertThat(itemRepo.findByExpenseId(expense.getId())).hasSize(2);
+    }
+
+    // -----------------------------
+    // 4) Assignations
+    // -----------------------------
+    @Test
+    @Transactional
+    @Rollback(false)
+    void testAddAssignations() {
+        // Setup user, trip, member, expense
+        User user = new User();
+        user.setUsername("lucy");
+        userRepo.save(user);
+
+        Trip trip = new Trip();
+        trip.setDescription("Beach Trip");
+        trip.setHomeCurrency("USD");
+        trip.setLocationCurrency("EUR");
+        trip.setDateTime(LocalDateTime.now());
+
+        Member alice = new Member();
+        alice.setNickname("Alice");
+        Member bob = new Member();
+        bob.setNickname("Bob");
+
+        Trip savedTrip = db.createTripForUser(user.getId(), trip, List.of(alice, bob));
+
+        Member payer = memberRepo.findByTripIdAndNickname(savedTrip.getId(), "Alice").orElseThrow();
+
+        ExpenseInput expenseInput = new ExpenseInput();
+        expenseInput.setDateTime(LocalDateTime.now());
+        expenseInput.setTotalAmount(new BigDecimal("20.00"));
+        expenseInput.setEqualSplit(false);
+        expenseInput.setDescription("Snacks");
+
+        ItemInput item1 = new ItemInput();
+        item1.setDescription("Chips");
+        item1.setPrice(new BigDecimal("5.00"));
+        item1.setQuantity(2);
+
+        expenseInput.setItems(List.of(item1));
+
+        Expense expense = db.createExpense(savedTrip.getId(), payer.getId(), expenseInput);
+
+        AssignationInput a1 = new AssignationInput();
+        a1.setNickname("Alice");
+        a1.setItemDescription("Chips");
+        a1.setQuantity(1);
+
+        AssignationInput a2 = new AssignationInput();
+        a2.setNickname("Bob");
+        a2.setItemDescription("Chips");
+        a2.setQuantity(1);
+
+        db.addAssignations(expense.getId(), List.of(a1, a2));
+
+        List<Assignation> allAssigns = assignRepo.findByItemExpenseId(expense.getId());
+        assertThat(allAssigns).hasSize(2);
+
+        List<Assignation> bobAssigns = db.getAssignationsForMember(expense.getId(), "Bob");
+        assertThat(bobAssigns).hasSize(1);
+        assertThat(bobAssigns.get(0).getMember().getNickname()).isEqualTo("Bob");
+    }
+
+    // -----------------------------
+    // 5) Delete expense cascading
+    // -----------------------------
+    @Test
+    @Transactional
+    @Rollback(false)
+    void testDeleteExpenseCascades() {
+        User user = new User();
+        user.setUsername("kate");
+        userRepo.save(user);
+
+        Trip trip = new Trip();
+        trip.setDescription("City Trip");
+        trip.setHomeCurrency("USD");
+        trip.setLocationCurrency("EUR");
+        trip.setDateTime(LocalDateTime.now());
+
+        Member member = new Member();
+        member.setNickname("Alice");
+
+        Trip savedTrip = db.createTripForUser(user.getId(), trip, List.of(member));
+        Member payer = memberRepo.findByTripIdAndNickname(savedTrip.getId(), "Alice").orElseThrow();
+
+        ExpenseInput expenseInput = new ExpenseInput();
+        expenseInput.setDateTime(LocalDateTime.now());
+        expenseInput.setTotalAmount(new BigDecimal("10.00"));
+        expenseInput.setEqualSplit(true);
+        expenseInput.setDescription("Coffee");
+
+        ItemInput item = new ItemInput();
+        item.setDescription("Latte");
+        item.setPrice(new BigDecimal("5.00"));
+        item.setQuantity(2);
+
+        expenseInput.setItems(List.of(item));
+
+        Expense expense = db.createExpense(savedTrip.getId(), payer.getId(), expenseInput);
+
+        Long expId = expense.getId();
+        db.deleteExpense(expId);
+
+        assertThat(expenseRepo.findById(expId)).isEmpty();
+        assertThat(itemRepo.findByExpenseId(expId)).isEmpty();
+        assertThat(assignRepo.findByItemExpenseId(expId)).isEmpty();
+    }
+}
+*/
