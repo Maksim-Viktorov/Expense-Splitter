@@ -172,3 +172,59 @@
 .save-button:hover {
     background-color: #ff91a4;
 }
+
+
+.receipt-parse span{
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    margin: 10px;
+}
+
+.parse-button{
+    border: line;
+    border-color: #ffb6c1;
+    border-radius: 10px;
+    padding: 2px;
+    margin: 3px;
+    background-color: #ff91a4;
+    text-decoration-color: #333;
+}
+
+.items-container span{
+    display: flex;
+    align-items: center;
+    flex: 1;
+}
+
+.item-list{
+    border: dotted;
+    border-color: #ff91a4;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    flex: 1;
+}
+
+.member-zone{
+    width: 25vw;
+    border-width: 5px;
+    border-color: #ff91a4;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    padding: 5px;
+    margin: 5px;
+}
+
+.member-total{
+    border-width: 5px;
+    border-color: #ff91a4;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    padding: 5px;
+    margin: 5px
+}
+
+
