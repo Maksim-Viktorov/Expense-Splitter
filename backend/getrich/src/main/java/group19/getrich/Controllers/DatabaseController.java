@@ -1,16 +1,19 @@
 package group19.getrich.Controllers;
 
-import group19.getrich.Services.DatabaseService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
-@RestController
-@RequestMapping("/api/db")
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import group19.getrich.Services.DatabaseService;
+import lombok.RequiredArgsConstructor;
+
+//@RestController
+//@RequestMapping("/api/db")
 @RequiredArgsConstructor
 public class DatabaseController {
 
