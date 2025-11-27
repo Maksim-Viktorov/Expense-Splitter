@@ -1,17 +1,18 @@
 package group19.getrich.Services;
 
-import group19.getrich.Models.*;
-import group19.getrich.Repositories.*;
-import jakarta.persistence.EntityManager;
-import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.UUID;
 
-@Service
+import group19.getrich.Models.Session;
+import group19.getrich.Models.SessionMember;
+import group19.getrich.Models.User;
+import group19.getrich.Repositories.SessionMemberRepository;
+import group19.getrich.Repositories.SessionRepository;
+import group19.getrich.Repositories.UserRepository;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
+//@Service
 @Transactional
 @RequiredArgsConstructor
 public class DatabaseService {
