@@ -1,4 +1,4 @@
-package group19.getrich.Controllers;
+package group19.getrich.controllers;
 
 import java.util.Map;
 
@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import group19.getrich.Services.ExchangeRateService;
+import group19.getrich.services.ExchangeRateService;
 
 @RestController
 @RequestMapping("/api/exchange-rate")

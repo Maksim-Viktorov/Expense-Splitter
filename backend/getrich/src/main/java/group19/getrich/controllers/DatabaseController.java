@@ -1,6 +1,6 @@
-package group19.getrich.Controllers;
+package group19.getrich.controllers;
 
-import group19.getrich.Services.DatabaseService;
+import group19.getrich.services.DatabaseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,7 +13,7 @@ import java.util.Map;
 @RequestMapping("/api/db")
 @RequiredArgsConstructor
 public class DatabaseController {
-
+/*
     private final DatabaseService db;
 
     // 1. Add user
@@ -54,5 +54,5 @@ public class DatabaseController {
         String username,
         String nickname,
         BigDecimal amount
-    ) {}
+    ) {}*/
 }
