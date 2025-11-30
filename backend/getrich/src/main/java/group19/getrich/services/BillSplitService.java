@@ -1,5 +1,6 @@
-package group19.getrich.Services;
+package group19.getrich.services;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -7,103 +8,119 @@ import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
-import group19.getrich.Models.*;
+import group19.getrich.models.*;
 
 @Service
 public class BillSplitService {
 
-    public Map<String,Double> getNetBalance(List<Expense> expenses){
-        Map<String, Double> netBalance = new HashMap<>();   //store net balance of each participant
+    public Map<Member,BigDecimal> getNetBalance(Trip trip){
+        Map<Member, BigDecimal> netBalance = new HashMap<>();   //store net balance of each participant
+        
+        // initialize participants
+        for(Member member : trip.getMembers()){
+            netBalance.put(member, BigDecimal.ZERO);    //initialize net balance
+        }
 
-        for(Expense expense : expenses){
-            String payer = expense.getPayer();
-            List<String> participants = expense.getParticipants();
-            double total = expense.getAmount();
-            double share = total / participants.size(); //calculate share
-            netBalance.put(payer, netBalance.getOrDefault(payer,0.0)+total); //payer gets total amount first
-            for(String participant : participants){
-                netBalance.put(participant, netBalance.getOrDefault(participant,0.0)-share); //each participant pays their share (can include or not include payer)
+        for(Expense expense : trip.getExpenses()){
+            Member payer = expense.getPayer();
+            if (payer != null) {
+                netBalance.putIfAbsent(payer, BigDecimal.ZERO);
+                netBalance.put(payer, netBalance.get(payer).add(expense.getTotalAmount())); //payer receives the paid amount
+            }
+
+            List<Item> items = expense.getItems();  //items for this expense
+            for(Item item : items){
+                BigDecimal itemTotal = item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
+                int shareCount = Math.max(1, item.getAssignations().size());
+                BigDecimal share = itemTotal.divide(BigDecimal.valueOf(shareCount), BigDecimal.ROUND_HALF_EVEN);
+
+                for(Assignation assignation : item.getAssignations()){
+                    Member participant = assignation.getMember();
+                    if (participant == null) continue;
+                    netBalance.putIfAbsent(participant, BigDecimal.ZERO);
+                    netBalance.put(participant, netBalance.get(participant).subtract(share)); //each participant pays their share
+                }
             }
         }
         return netBalance;  //return map of net balances
     }
 
-    public List<Transaction> splitBillMinimum(List<Expense> expenses){  //using getMinCash algorithm, miminze number of transactions
+    public List<Transaction> splitBillMinimum(Trip trip){  //using getMinCash algorithm from painful leetcode, miminze number of transactions
         
-        Map<String, Double> netBalance = new HashMap<>();   //store net balance of each participant
-
-        for(Expense expense : expenses){
-            String payer = expense.getPayer();
-            List<String> participants = expense.getParticipants();
-            double total = expense.getAmount();
-            double share = total / participants.size(); //calculate share
-            netBalance.put(payer, netBalance.getOrDefault(payer,0.0)+total); //payer gets total amount first
-            for(String participant : participants){
-                netBalance.put(participant, netBalance.getOrDefault(participant,0.0)-share); //each participant pays their share (can include or not include payer)
-            }
-        }
+        Map<Member, BigDecimal> netBalance = getNetBalance(trip);   //store net balance of each participant
 
         List<Transaction> result = new ArrayList<>();
 
         while(true){
-            String maxCreditor = null;
-            String maxDebtor = null;
-            double maxCredit = 0.0;
-            double maxDebt = 0.0;
+            Member maxCreditor = null;
+            Member maxDebtor = null;
+            BigDecimal maxCredit = BigDecimal.ZERO;
+            BigDecimal maxDebt = BigDecimal.ZERO;
 
-            for(Map.Entry<String, Double> entry : netBalance.entrySet()){   //locate max creditor and max debtor
-                String person = entry.getKey();
-                double balance = entry.getValue();
+            for(Map.Entry<Member, BigDecimal> entry : netBalance.entrySet()){   //locate max creditor and max debtor
+                Member person = entry.getKey();
+                BigDecimal balance = entry.getValue();
 
-                if(balance > maxCredit){    
+                if(balance.compareTo(maxCredit) > 0){    
                     maxCredit = balance;
                     maxCreditor = person;
                 }
-                if(balance < maxDebt){
+                if(balance.compareTo(maxDebt) < 0){
                     maxDebt = balance;
                     maxDebtor = person;
                 }
             }
 
-            if(Math.abs(maxCredit) < 1e-6 && Math.abs(maxDebt) < 1e-6){ //no more debts, end condition
-                break; //all settled
+            // if no meaningful creditor or debtor, stop
+            boolean nearZeroCredit = (maxCredit == null) || (Math.abs(maxCredit.doubleValue()) < 1e-6);
+            boolean nearZeroDebt = (maxDebt == null) || (Math.abs(maxDebt.doubleValue()) < 1e-6);
+            if (nearZeroCredit && nearZeroDebt) {
+                break;
             }
 
-            double settleAmount = Math.min(maxCredit, -maxDebt);    //determine settlement amount
+            if (maxCreditor == null || maxDebtor == null) {
+                break; // nothing to settle
+            }
 
-            result.add(new Transaction(maxDebtor, maxCreditor, settleAmount)); //record transaction, add to result list
+            double settleAmount = Math.min(maxCredit.doubleValue(), maxDebt.negate().doubleValue());    //determine settlement amount
+            if (Math.abs(settleAmount) < 1e-6) {
+                break;
+            }
 
-            netBalance.put(maxCreditor, netBalance.get(maxCreditor) - settleAmount);    //update net balances
-            netBalance.put(maxDebtor, netBalance.get(maxDebtor) + settleAmount);
+            result.add(new Transaction(maxDebtor.getNickname(), maxCreditor.getNickname(), settleAmount)); //record transaction, add to result list
+
+            netBalance.put(maxCreditor, netBalance.get(maxCreditor).subtract(BigDecimal.valueOf(settleAmount)));    //update net balances
+            netBalance.put(maxDebtor, netBalance.get(maxDebtor).add(BigDecimal.valueOf(settleAmount)));
         }
-
         return result;  //return list of transactions
     }
 
-    public List<Transaction> splitBillOneToOne(List<Expense> expenses){ //one to one settlement, ideally this should also return the history of transactions, maybe in the future, so that users can see what and whom they payed
-        Map<String, Map<String, Double>> oneToOneBalance = new HashMap<>(); //map to track one-to-one balances
-        for(Expense expense : expenses){
-            String payer = expense.getPayer();
-            List<String> participants = expense.getParticipants();
-            double total = expense.getAmount();
-            double share = total / participants.size();
-
-            for(String participant : participants){
-                if(participant.equals(payer)) continue; //skip payer paying themselves
-                oneToOneBalance.putIfAbsent(participant, new HashMap<>());
-                Map<String, Double> debtMap = oneToOneBalance.get(participant); //get or create debt map for participant
-                debtMap.put(payer, debtMap.getOrDefault(payer, 0.0) + share); //participant owes payer their share
+    public List<Transaction> splitBillOneToOne(Trip trip){ //one to one settlement, ideally this should also return the history of transactions, maybe in the future, so that users can see what and whom they payed
+        Map<Member, Map<Member, BigDecimal>> oneToOneBalance = new HashMap<>(); //map to track one-to-one balances
+        for(Expense expense : trip.getExpenses()){
+            Member payer = expense.getPayer();
+            List<Item> items = expense.getItems();
+            for(Item item : items){
+                for(Assignation assignation : item.getAssignations()){
+                    Member participant = assignation.getMember();
+                    BigDecimal share = item.getPrice()
+                        .multiply(BigDecimal.valueOf(item.getQuantity()))
+                        .divide(BigDecimal.valueOf(item.getAssignations().size())); //calculate share
+                    oneToOneBalance.putIfAbsent(participant, new HashMap<>());
+                    Map<Member, BigDecimal> debtMap = oneToOneBalance.get(participant); //get or create debt map for participant
+                    debtMap.put(payer, debtMap.getOrDefault(payer, BigDecimal.ZERO).add(share)); //participant owes payer their share
+                }
             }
         }
-        
+
         List<Transaction> result = new ArrayList<>();
-        for(Map.Entry<String, Map<String, Double>> entry : oneToOneBalance.entrySet()){
-            String debtor = entry.getKey();
-            Map<String, Double> debtMap = entry.getValue();
-            for(Map.Entry<String, Double> debtEntry : debtMap.entrySet()){
-                String creditor = debtEntry.getKey();
-                double amount = debtEntry.getValue();
-                result.add(new Transaction(debtor, creditor, amount)); //record transaction
+        for(Map.Entry<Member, Map<Member, BigDecimal>> entry : oneToOneBalance.entrySet()){
+            Member debtor = entry.getKey();
+            Map<Member, BigDecimal> debtMap = entry.getValue();
+            for(Map.Entry<Member, BigDecimal> debtEntry : debtMap.entrySet()){
+                Member creditor = debtEntry.getKey();
+                BigDecimal amount = debtEntry.getValue();
+                result.add(new Transaction(debtor.getNickname(), creditor.getNickname(), amount.doubleValue())); //record transaction
             }
         }
         return result;  //return list of transactions

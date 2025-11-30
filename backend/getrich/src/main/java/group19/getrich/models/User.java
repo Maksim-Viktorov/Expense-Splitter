@@ -2,6 +2,7 @@ package group19.getrich.models;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.ToString;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,5 +17,6 @@ public class User {
     private String username;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
     private List<Trip> trips = new ArrayList<>();;
 }

@@ -1,8 +1,11 @@
-package group19.getrich.Controllers;
+package group19.getrich.controllers;
 
-import java.util.Arrays;
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,80 +15,228 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import group19.getrich.Services.BillSplitService;
-import group19.getrich.Services.TempExpenseService;
-import group19.getrich.Models.*;
+import group19.getrich.models.*;
+import group19.getrich.repositories.ExpenseRepository;
+import group19.getrich.repositories.TripRepository;
+import group19.getrich.repositories.MemberRepository;
+import group19.getrich.repositories.UserRepository;
+import group19.getrich.services.BillSplitService;
+import group19.getrich.mappers.ExpenseMapper;
+import group19.getrich.mappers.ItemMapper;
+import group19.getrich.mappers.AssignationMapper;
+import group19.getrich.dtos.ExpenseDTO;
+import group19.getrich.dtos.ItemDTO;
+import group19.getrich.dtos.AssignationDTO;
+import group19.getrich.mappers.TripMapper;
+import group19.getrich.mappers.MemberMapper;
+import group19.getrich.dtos.TripDTO;
+import group19.getrich.dtos.MemberDTO;
 
 @RestController
 @RequestMapping("/api/bill-split")
 public class BillSplitController {
 
     private final BillSplitService billSplitService;
-    private final TempExpenseService tempExpenseService;
+    private final TripRepository tripRepository;
+    private final ExpenseRepository expenseRepository;
+    private final MemberRepository memberRepository;
+    private final UserRepository userRepository;
+    private final TripMapper tripMapper;
+    private final MemberMapper memberMapper;
+    private final ExpenseMapper expenseMapper;
+    private final ItemMapper itemMapper;
+    private final AssignationMapper assignationMapper;
 
-    public BillSplitController(BillSplitService billSplitService, TempExpenseService tempExpenseService) {
+    public BillSplitController(BillSplitService billSplitService,
+                               TripRepository tripRepository,
+                               ExpenseRepository expenseRepository,
+                               MemberRepository memberRepository,
+                               UserRepository userRepository,
+                               ExpenseMapper expenseMapper,
+                               ItemMapper itemMapper,
+                               AssignationMapper assignationMapper,
+                               TripMapper tripMapper,
+                               MemberMapper memberMapper) {
         this.billSplitService = billSplitService;
-        this.tempExpenseService = tempExpenseService;
+        this.tripRepository = tripRepository;
+        this.expenseRepository = expenseRepository;
+        this.memberRepository = memberRepository;
+        this.userRepository = userRepository;
+        this.expenseMapper = expenseMapper;
+        this.itemMapper = itemMapper;
+        this.assignationMapper = assignationMapper;
+        this.tripMapper = tripMapper;
+        this.memberMapper = memberMapper;
     }
 
-    @PostMapping("/createSession")      //create new session for temporary storage
-    public ResponseEntity<Long> createSession() {
-        Long sessionId = tempExpenseService.createSession();
-        return ResponseEntity.ok(sessionId);
-    }
-
-    @PostMapping("/createSession/{customId}")      //create new session with custom id for temporary storage
-    public ResponseEntity<Long> createSession(@PathVariable Long customId) {
-        Long sessionId = tempExpenseService.createSession(customId);
-        return ResponseEntity.ok(sessionId);
-    }
-
-    //to do : add delete session after database
-
-    @PostMapping("/{sessionId}/addExpenses")       //add expense to temporary storage
-    public ResponseEntity<?> addExpense(
-            @PathVariable Long sessionId,
-            @RequestBody Expense expense) {
-                if (!tempExpenseService.sessionExists(sessionId)) {
-            return ResponseEntity.badRequest()
-                    .body("Session not found. Please create a session first.");
+    // Create a new user
+    @PostMapping("/users")
+    public ResponseEntity<?> createUser(@RequestBody Map<String, String> body) {
+        String username = body.get("username");
+        if (username == null || username.isBlank()) {
+            return ResponseEntity.badRequest().body("username required");
         }
-        tempExpenseService.addExpense(sessionId, expense);
-        return ResponseEntity.ok().build();
+        if (userRepository.existsByUsername(username)) {
+            return ResponseEntity.status(409).body("username already exists");
+        }
+        User u = new User();
+        u.setUsername(username);
+        User saved = userRepository.save(u);
+        return ResponseEntity.ok(Map.of("id", saved.getId(), "username", saved.getUsername()));
     }
 
-    //to do: add delete expense after database
-
-    @GetMapping("/{sessionId}/getExpenses")        //get all expenses from temporary storage
-    public ResponseEntity<?> getExpenses(@PathVariable Long sessionId) {
-        if (!tempExpenseService.sessionExists(sessionId)) {
-            return ResponseEntity.badRequest()
-                    .body("Session not found. Please create a session first.");
+    // Add an expense to a trip 
+    @PostMapping("/{tripId}/expenses")
+    public ResponseEntity<?> addExpenseToTrip(
+            @PathVariable Long tripId,
+            @RequestBody ExpenseDTO expenseDTO) 
+    {
+        Optional<Trip> tripOpt = tripRepository.findById(tripId);
+        if (tripOpt.isEmpty()) {
+            return ResponseEntity.badRequest().body("Trip not found");
         }
-        List<Expense> expenses = tempExpenseService.getExpenses(sessionId);
-        return ResponseEntity.ok(expenses);
+
+        Trip trip = tripOpt.get();
+        Expense expense = expenseMapper.toEntity(expenseDTO);
+
+        // resolve payer if provided
+        if (expenseDTO.getPayerId() != null) {
+            var payerOpt = memberRepository.findById(expenseDTO.getPayerId());
+            if (payerOpt.isEmpty()) return ResponseEntity.badRequest().body("Payer not found");
+            expense.setPayer(payerOpt.get());
+        }
+
+        expense.setTrip(trip);
+
+        // Map and set items + resolve assignation member references
+        List<Item> items = expenseDTO.getItems().stream()
+            .map(itemDTO -> {
+                Item item = itemMapper.toEntity(itemDTO);
+                item.setExpense(expense);
+
+                List<Assignation> assignations = itemDTO.getAssignations().stream()
+                    .map(aDTO -> {
+                        Assignation a = assignationMapper.toEntity(aDTO);
+                        if (aDTO.getMemberId() != null) {
+                            var memberOpt = memberRepository.findById(aDTO.getMemberId());
+                            if (memberOpt.isEmpty()) {
+                                // signal later by using a null marker; controller will short-circuit before save
+                                a.setMember(null);
+                            } else {
+                                a.setMember(memberOpt.get());
+                            }
+                        } else {
+                            a.setMember(null);
+                        }
+                        a.setItem(item);
+                        return a;
+                    })
+                    .collect(Collectors.toList());
+                item.setAssignations(assignations);
+
+                return item;
+            })
+            .collect(Collectors.toList());
+
+        // Validate that all assignation members were found
+        for (Item it : items) {
+            for (Assignation a : it.getAssignations()) {
+                if (a.getMember() == null) {
+                    return ResponseEntity.badRequest().body("Assignation member not found");
+                }
+            }
+        }
+
+        expense.setItems(items);
+
+        Expense saved = expenseRepository.save(expense);
+        ExpenseDTO savedDTO = expenseMapper.toDTO(saved);
+        return ResponseEntity.ok(savedDTO);
     }
 
-    @GetMapping("/{sessionId}/minimum")
-    public ResponseEntity<?> splitBillMinimum(@PathVariable Long sessionId) {   //add parameter later!
-        if (!tempExpenseService.sessionExists(sessionId)) {
-            return ResponseEntity.badRequest()
-                    .body("Session not found. Please create a session first.");
-        }
-        List<Expense> expenses = tempExpenseService.getExpenses(sessionId);
-        List<Transaction> transactions = billSplitService.splitBillMinimum(expenses);
-        return ResponseEntity.ok(transactions);
+
+    // Add a trip for a user
+    @PostMapping("/users/{userId}/trips")
+    public ResponseEntity<?> addTripForUser(@PathVariable Long userId, @RequestBody TripDTO tripDTO) {
+            Optional<User> thisUser = userRepository.findById(userId);
+            Trip trip = tripMapper.toEntity(tripDTO);
+            if(thisUser.isPresent()){
+                trip.setUser(thisUser.get());
+                Trip saved = tripRepository.save(trip);
+                return ResponseEntity.ok(tripMapper.toDTO(saved));
+            } else {
+                return ResponseEntity.badRequest().body("User not found");
+            }
     }
 
-    @GetMapping("/{sessionId}/getNet")
-    public ResponseEntity<?> getNetBalances(@PathVariable Long sessionId) {   //add parameter later!
-        if (!tempExpenseService.sessionExists(sessionId)) {
-            return ResponseEntity.badRequest()
-                    .body("Session not found. Please create a session first.");
+    // Add a member to a trip
+    @PostMapping("/trips/{tripId}/members")
+    public ResponseEntity<?> addMemberToTrip(@PathVariable Long tripId, @RequestBody MemberDTO memberDTO) {
+        Optional<Trip> tripOpt = tripRepository.findById(tripId);
+        if (tripOpt.isPresent()) {
+            Trip trip = tripOpt.get();
+            Member member = memberMapper.toEntity(memberDTO);
+
+            trip.addMember(member);
+
+            Member saved = memberRepository.save(member);
+            MemberDTO savedDTO = memberMapper.toDTO(saved);
+            return ResponseEntity.ok(savedDTO);
+        } else {
+            return ResponseEntity.badRequest().body("Trip not found");
         }
-        List<Expense> expenses = tempExpenseService.getExpenses(sessionId);
-        Map<String,Double> netBalances = billSplitService.getNetBalance(expenses);
-        return ResponseEntity.ok(netBalances);
+    }
+
+    // Get all expenses for a trip (return DTOs)
+    @GetMapping("/{tripId}/expenses")
+    public ResponseEntity<?> getExpenses(@PathVariable Long tripId) {
+        Optional<Trip> tripOpt = tripRepository.findById(tripId);
+        if (tripOpt.isPresent()) {
+            Trip trip = tripOpt.get();
+            List<Expense> expenses = trip.getExpenses();
+            List<ExpenseDTO> expenseDTOs = new ArrayList<>();
+            for (Expense expense : expenses) {
+                ExpenseDTO expenseDTO = expenseMapper.toDTO(expense);
+                expenseDTOs.add(expenseDTO);
+            }
+            return ResponseEntity.ok(expenseDTOs);
+        } else {
+            return ResponseEntity.badRequest().body("Trip not found");
+        }
+    }
+
+    // Get minimized transactions for a trip
+    @GetMapping("/{tripId}/minimum")
+    public ResponseEntity<?> splitBillMinimum(@PathVariable Long tripId) {
+        Optional<Trip> tripOpt = tripRepository.findById(tripId);
+        if (tripOpt.isPresent()) {
+            Trip trip = tripOpt.get();
+            List<Transaction> transactions = billSplitService.splitBillMinimum(trip);
+            return ResponseEntity.ok(transactions);
+        } else {
+            return ResponseEntity.badRequest().body("Trip not found");
+        }
+    }
+
+    // Get net balances for a trip (map of member nickname -> balance)
+    @GetMapping("/{tripId}/getNet")
+    public ResponseEntity<?> getNetBalances(@PathVariable Long tripId) {
+        Optional<Trip> tripOpt = tripRepository.findById(tripId);
+        if (tripOpt.isPresent()) {
+            Trip trip = tripOpt.get();
+            Map<Member, BigDecimal> netBalances = billSplitService.getNetBalance(trip);
+            
+            // Convert to nickname -> balance map
+            Map<String, Double> nicknameBalances = netBalances.entrySet().stream()
+                .collect(Collectors.toMap(
+                    e -> e.getKey().getNickname(),
+                    e -> e.getValue().doubleValue()
+                ));
+            
+            return ResponseEntity.ok(nicknameBalances);
+        } else {
+            return ResponseEntity.badRequest().body("Trip not found");
+        }
     }
     
 }

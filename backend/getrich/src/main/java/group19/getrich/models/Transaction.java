@@ -1,4 +1,4 @@
-package group19.getrich.Models;
+package group19.getrich.models;
 
 public class Transaction {  //mock class for transaction. will need to match with database
     String fromAccount;
