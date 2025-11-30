@@ -1,4 +1,4 @@
-import '../styles/CreateTrip.css';
+import "../styles/CreateTrip.css"
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
