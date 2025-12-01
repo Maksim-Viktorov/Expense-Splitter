@@ -83,7 +83,10 @@ function ViewTrip() {
               <h1 className="trip-title">{trip.description}</h1>
               <p className="trip-meta">{trip.members.length} members • {trip.locationCurrency} • {expenses.length} expenses</p>
             </div>
-            <button className="add-expense-btn" onClick={() => navigate(`/trip/${tripId}/new-expense`)}>Add New Expense</button>
+            <div className="header-buttons">
+              <button className="add-expense-btn" onClick={() => navigate(`/trip/${tripId}/new-expense`)}>Add New Expense</button>
+              <button className="settle-btn" onClick={() => navigate(`/trip/${tripId}/settle`)}>Settle Up</button>
+            </div>
           </div>
 
           <div className="expense-summary">

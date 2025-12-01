@@ -4,6 +4,7 @@ import TripDashboard from "./pages/TripDashboard";
 import CreateTrip from "./pages/CreateTrip";
 import NewExpense from "./pages/NewExpense";
 import ViewTrip from "./pages/ViewTrip";
+import SettleTrip from "./pages/SettleTrip";
 
 import { SignedIn, SignedOut, RedirectToSignIn } from "@clerk/clerk-react";
 import { Route, Routes, useLocation } from "react-router-dom";
@@ -51,6 +52,16 @@ function App() {
           <>
             <SignedIn>
               <NewExpense />
+            </SignedIn>
+            <SignedOut>
+              <RedirectToSignIn />
+            </SignedOut>
+          </>
+        } />
+        <Route path="/trip/:tripId/settle" element={
+          <>
+            <SignedIn>
+              <SettleTrip />
             </SignedIn>
             <SignedOut>
               <RedirectToSignIn />
