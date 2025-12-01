@@ -246,10 +246,11 @@ const NewExpense: React.FC = () => {
                 value={selectedCurrency}
                 onChange={(e) => setSelectedCurrency(e.target.value)}
               >
-                <option value={locationCurrency}>{locationCurrency}</option>
-                {homeCurrency !== locationCurrency && (
-                  <option value={homeCurrency}>{homeCurrency}</option>
-                )}
+                <option value="EUR">EUR</option>
+                <option value="USD">USD</option>
+                <option value="GBP">GBP</option>
+                <option value="JPY">JPY</option>
+                <option value="CHF">CHF</option>
               </select>
               <div className="currency-input">
                 <input
