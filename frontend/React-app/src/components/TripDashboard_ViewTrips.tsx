@@ -1,5 +1,6 @@
 import "../styles/TripDashboard.css";
 import { Link, NavLink } from "react-router-dom";
+import { useState } from "react";
 
 interface Props {
   trips: {
@@ -13,9 +14,41 @@ interface Props {
 }
 
 function TripDashboard_ViewTrips(props: Props) {
+  const [deleting, setDeleting] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleDeleteTrip = async (tripId: number) => {
+    if (!window.confirm("Are you sure you want to delete this trip?")) {
+      return;
+    }
+
+    try {
+      setDeleting(tripId);
+      setError(null);
+
+      const response = await fetch(`http://localhost:8080/api/bill-split/deleteTrip/${tripId}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to delete trip');
+      }
+
+      // Refresh the page to show updated trips
+      window.location.reload();
+    } catch (err) {
+      console.error('Failed to delete trip:', err);
+      setError('Failed to delete trip');
+    } finally {
+      setDeleting(null);
+    }
+  };
+
   return (
     <>
       <div className="trips-section">
+        {error && <div style={{color: 'red', padding: '10px'}}>{error}</div>}
         <div className="trips-grid">
           {props.trips.map((item) => (
             <div key={item.id} className="trip-card">
@@ -29,9 +62,28 @@ function TripDashboard_ViewTrips(props: Props) {
                   <p className="trip-details">€{item.cost} total</p>
                 </div>
               </div>
-              <NavLink className="view-trip-btn" to={`${item.id}`}>
-                View Details
-              </NavLink>
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'space-between', alignItems: 'center' }}>
+                <NavLink className="view-trip-btn" to={`${item.id}`}>
+                  View Details
+                </NavLink>
+                <button 
+                  className="delete-trip-btn" 
+                  onClick={() => handleDeleteTrip(item.id)}
+                  disabled={deleting === item.id}
+                  style={{
+                    padding: '6px 12px',
+                    backgroundColor: '#dc3545',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: deleting === item.id ? 'not-allowed' : 'pointer',
+                    whiteSpace: 'nowrap',
+                    fontSize: '0.9em',
+                  }}
+                >
+                  {deleting === item.id ? 'Deleting...' : 'Delete'}
+                </button>
+              </div>
             </div>
           ))}
           

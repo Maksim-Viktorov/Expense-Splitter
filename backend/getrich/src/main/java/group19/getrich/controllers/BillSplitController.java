@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -282,5 +283,31 @@ public class BillSplitController {
             return ResponseEntity.badRequest().body("Trip not found");
         }
     }
-    
+
+    @DeleteMapping("/deleteTrip/{tripId}")
+    public ResponseEntity<?> deleteTrip(@PathVariable Long tripId) {
+        try {
+            Optional<Trip> tripOpt = tripRepository.findById(tripId);
+            if (tripOpt.isPresent()) {            
+                tripRepository.deleteById(tripId);
+                return ResponseEntity.ok().build();
+            } else {
+                return ResponseEntity.badRequest().body("Trip not found");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).body("Error deleting trip: " + e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/deleteExpense/{expenseId}")
+    public ResponseEntity<?> deleteExpense(@PathVariable Long expenseId) {
+        Optional<Expense> expenseOpt = expenseRepository.findById(expenseId);
+        if (expenseOpt.isPresent()) {
+            expenseRepository.deleteById(expenseId);
+            return ResponseEntity.ok().build();
+        } else {
+            return ResponseEntity.badRequest().body("Expense not found");
+        }
+    }
 }
