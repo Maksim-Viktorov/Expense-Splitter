@@ -29,11 +29,14 @@ docker-build-push:
   stage: docker
   image: docker:24.0.5
   services:
-    - docker:24.0.5-dind
+  - name: docker:24.0.5-dind
+    alias: docker 
   tags:
     - docker 
   variables:
     DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_HOST: tcp://docker:2375   # point docker client to the DinD service
+    DOCKER_TLS_VERIFY: "0"           # disable TLS if not configured
   script:
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
     - docker build -t $DOCKER_IMAGE:$CI_COMMIT_SHA .
