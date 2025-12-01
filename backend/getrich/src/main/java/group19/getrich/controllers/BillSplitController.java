@@ -85,6 +85,49 @@ public class BillSplitController {
         return ResponseEntity.ok(Map.of("id", saved.getId(), "username", saved.getUsername()));
     }
 
+    @GetMapping("/users/{userId}/trips")    //get trips for a user
+    public ResponseEntity<?> getTripsForUser(@PathVariable Long userId) {
+        Optional<User> userOpt = userRepository.findById(userId);
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            List<Trip> trips = user.getTrips();
+            List<TripDTO> tripDTOs = trips.stream()
+                .map(trip -> tripMapper.toDTO(trip))
+                .collect(Collectors.toList());
+            return ResponseEntity.ok(tripDTOs);
+        } else {
+            return ResponseEntity.badRequest().body("User not found");
+        }
+    }
+
+    @GetMapping("/{tripId}")        //get  a trip
+    public ResponseEntity<?> getTripById(@PathVariable Long tripId) {
+        Optional<Trip> tripOpt = tripRepository.findById(tripId);
+        if (tripOpt.isPresent()) {
+            Trip trip = tripOpt.get();
+            TripDTO tripDTO = tripMapper.toDTO(trip);
+            return ResponseEntity.ok(tripDTO);
+        } else {
+            return ResponseEntity.badRequest().body("Trip not found");
+        }
+    }
+
+    @GetMapping("/{tripId}/members")        //get members for a trip
+    public ResponseEntity<?> getMembersForTrip(@PathVariable Long tripId) {
+        Optional<Trip> tripOpt = tripRepository.findById(tripId);
+        if (tripOpt.isPresent()) {
+            Trip trip = tripOpt.get();
+            List<Member> members = trip.getMembers();
+            List<MemberDTO> memberDTOs = members.stream()
+                .map(member -> memberMapper.toDTO(member))
+                .collect(Collectors.toList());
+            return ResponseEntity.ok(memberDTOs);
+        } else {
+            return ResponseEntity.badRequest().body("Trip not found");
+        }
+    }
+
+
     // Add an expense to a trip 
     @PostMapping("/{tripId}/expenses")
     public ResponseEntity<?> addExpenseToTrip(
