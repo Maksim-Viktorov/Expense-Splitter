@@ -34,7 +34,7 @@ docker-build-push:
   tags:
     - docker 
   variables:
-    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_TLS_CERTDIR: ""
     DOCKER_HOST: tcp://docker:2375   # point docker client to the DinD service
     DOCKER_TLS_VERIFY: "0"           # disable TLS if not configured
   script:
