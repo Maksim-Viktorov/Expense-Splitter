@@ -11,16 +11,17 @@ interface Transaction {
 interface Trip {
   id: number;
   description: string;
+  homeCurrency: string;
   locationCurrency: string;
 }
 
 const getCurrencySymbol = (currencyCode: string): string => {
   const symbols: {[key: string]: string} = {
-    'Euro': '€',
-    'US-DollarD': '$',
-    'British-Pound': '£',
-    'Japanese-Yen': '¥',
-    'Swiss-Franc': 'CHF',
+    'EUR': '€',
+    'USD': '$',
+    'GBP': '£',
+    'JPY': '¥',
+    'CHF': 'CHF',
   };
   return symbols[currencyCode] || currencyCode;
 };
@@ -33,6 +34,7 @@ function SettleTrip() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [mode, setMode] = useState<'minimum' | 'one-to-one'>('minimum');
 
   useEffect(() => {
     const fetchSettlementData = async () => {
@@ -46,8 +48,12 @@ function SettleTrip() {
         const tripData = await tripResponse.json();
         setTrip(tripData);
 
-        // Fetch minimum transactions
-        const transactionsResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}/minimum`);
+        // Fetch transactions based on mode
+        const endpoint = mode === 'minimum' 
+          ? `http://localhost:8080/api/bill-split/${tripId}/minimum`
+          : `http://localhost:8080/api/bill-split/${tripId}/one-to-one`;
+        
+        const transactionsResponse = await fetch(endpoint);
         const transactionsData = await transactionsResponse.json();
         setTransactions(transactionsData);
       } catch (err) {
@@ -59,7 +65,7 @@ function SettleTrip() {
     };
 
     fetchSettlementData();
-  }, [tripId]);
+  }, [tripId, mode]);
 
   if (loading) {
     return <div className="settle-trip-loading">Loading settlement information...</div>;
@@ -76,9 +82,25 @@ function SettleTrip() {
           <h1 className="settle-title">Settle Up</h1>
           <p className="settle-meta">{trip?.description}</p>
         </div>
-        <button className="back-btn" onClick={() => navigate(`/trip/${tripId}`)}>
-          Back to Trip
-        </button>
+        <div className="header-controls">
+          <div className="mode-buttons">
+            <button 
+              className={`mode-btn ${mode === 'minimum' ? 'active' : ''}`}
+              onClick={() => setMode('minimum')}
+            >
+              Minimum Transactions
+            </button>
+            <button 
+              className={`mode-btn ${mode === 'one-to-one' ? 'active' : ''}`}
+              onClick={() => setMode('one-to-one')}
+            >
+              One-to-One
+            </button>
+          </div>
+          <button className="back-btn" onClick={() => navigate(`/trip/${tripId}`)}>
+            Back to Trip
+          </button>
+        </div>
       </div>
 
       <div className="settle-content">
@@ -111,7 +133,7 @@ function SettleTrip() {
                   
                   <div className="transaction-amount">
                     <span className="amount-value">
-                      {getCurrencySymbol(trip?.locationCurrency || 'EUR')}{transaction.amount.toFixed(2)}
+                      {getCurrencySymbol(trip?.homeCurrency || 'EUR')}{transaction.amount.toFixed(2)}
                     </span>
                   </div>
                   

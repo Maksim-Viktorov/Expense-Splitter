@@ -111,24 +111,24 @@ function CreateTrip(){
                     <label className="home-currency">
                         <h4>Home Currency</h4>
                         <select className="home-currency-menu" value={homeCurrency} onChange={(e) => setHomeCurrency(e.target.value)}>
-                            <option value="select">Select</option>
-                            <option value="Euro">Euro (€)</option>
-                            <option value="US-Dollar">US Dollar ($)</option>
-                            <option value="British-Pound">British Pound (£)</option>
-                            <option value="Japanese-Yen">Japanese Yen (¥)</option>
-                            <option value="Swiss-Franc">Swiss Franc (CHF)</option>
+                            <option value="">Select</option>
+                            <option value="EUR">Euro (€)</option>
+                            <option value="USD">US Dollar ($)</option>
+                            <option value="GBP">British Pound (£)</option>
+                            <option value="JPY">Japanese Yen (¥)</option>
+                            <option value="CHF">Swiss Franc (CHF)</option>
                         </select>
                     </label>
                     <br></br>
                     <label className="destination-currency">
                         <h4>Destination Currency</h4>
                         <select className="destination-currency-menu" value={destinationCurrency} onChange={(e) => setDestinationCurrency(e.target.value)}>
-                            <option value="select">Select</option>
-                            <option value="Euro">Euro (€)</option>
-                            <option value="US-Dollar">US Dollar ($)</option>
-                            <option value="British-Pound">British Pound (£)</option>
-                            <option value="Japanese-Yen">Japanese Yen (¥)</option>
-                            <option value="Swiss-Franc">Swiss Franc (CHF)</option>
+                            <option value="">Select</option>
+                            <option value="EUR">Euro (€)</option>
+                            <option value="USD">US Dollar ($)</option>
+                            <option value="GBP">British Pound (£)</option>
+                            <option value="JPY">Japanese Yen (¥)</option>
+                            <option value="CHF">Swiss Franc (CHF)</option>
                         </select>
                     </label>
                     <br></br>

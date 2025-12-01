@@ -21,7 +21,9 @@ const NewExpense: React.FC = () => {
   const [receipt, setReceipt] = useState<File | null>(null);
   const [tripMembers, setTripMembers] = useState<Member[]>([]);
   const [selectedMembers, setSelectedMembers] = useState<{[key: number]: boolean}>({});
-  const [destinationCurrency, setDestinationCurrency] = useState('EUR');
+  const [homeCurrency, setHomeCurrency] = useState('EUR');
+  const [locationCurrency, setLocationCurrency] = useState('EUR');
+  const [selectedCurrency, setSelectedCurrency] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -37,7 +39,9 @@ const NewExpense: React.FC = () => {
         // Fetch trip details
         const tripResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}`);
         const trip = await tripResponse.json();
-        setDestinationCurrency(trip.locationCurrency || 'EUR');
+        setHomeCurrency(trip.homeCurrency || 'EUR');
+        setLocationCurrency(trip.locationCurrency || 'EUR');
+        setSelectedCurrency(trip.locationCurrency || 'EUR'); // Default to destination currency
         
         // Fetch members
         const membersResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}/members`);
@@ -120,12 +124,34 @@ const NewExpense: React.FC = () => {
       setSaving(true);
       setError('');
 
-      const itemsPerPerson = parseFloat(totalBill) / selectedMemberIds.length;
+      let finalAmount = parseFloat(totalBill);
 
-      // Create expense payload
+      // Convert to home currency if different currency selected
+      if (selectedCurrency !== homeCurrency) {
+        try {
+          const rateResponse = await fetch(
+            `http://localhost:8080/api/exchange-rate/${selectedCurrency}/${homeCurrency}`
+          );
+          if (rateResponse.ok) {
+            const rate = await rateResponse.json();
+            finalAmount = parseFloat(totalBill) * rate;
+          } else {
+            throw new Error('Failed to get exchange rate');
+          }
+        } catch (convErr) {
+          console.error('Currency conversion error:', convErr);
+          setError('Failed to convert currency. Please try again.');
+          setSaving(false);
+          return;
+        }
+      }
+
+      const itemsPerPerson = finalAmount / selectedMemberIds.length;
+
+      // Create expense payload (amount already converted to home currency)
       const expensePayload = {
         payerId: parseInt(whoPaid),
-        totalAmount: parseFloat(totalBill),
+        totalAmount: finalAmount,
         description: expenseName,
         dateTime: new Date().toISOString(),
         receiptUrl: receipt ? `receipt-${Date.now()}` : null,
@@ -214,17 +240,33 @@ const NewExpense: React.FC = () => {
 
           <div className="total-bill">
             <h4>Total Bill</h4>
-            <div className="currency-input">
-              <span className="currency-prefix">{destinationCurrency}</span>
-              <input
-                type="number"
-                className="bill-input"
-                value={totalBill}
-                onChange={(e) => setTotalBill(e.target.value)}
-                placeholder="0.00"
-                step="0.01"
-              />
+            <div className="total-bill-row">
+              <select 
+                className="currency-select"
+                value={selectedCurrency}
+                onChange={(e) => setSelectedCurrency(e.target.value)}
+              >
+                <option value={locationCurrency}>{locationCurrency}</option>
+                {homeCurrency !== locationCurrency && (
+                  <option value={homeCurrency}>{homeCurrency}</option>
+                )}
+              </select>
+              <div className="currency-input">
+                <input
+                  type="number"
+                  className="bill-input"
+                  value={totalBill}
+                  onChange={(e) => setTotalBill(e.target.value)}
+                  placeholder="0.00"
+                  step="0.01"
+                />
+              </div>
             </div>
+            {selectedCurrency !== homeCurrency && (
+              <p className="conversion-note">
+                Will be converted to {homeCurrency} on save
+              </p>
+            )}
           </div>
 
           <div className="who-paid">

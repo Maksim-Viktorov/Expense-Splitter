@@ -119,6 +119,7 @@ public class BillSplitService {
             Map<Member, BigDecimal> debtMap = entry.getValue();
             for(Map.Entry<Member, BigDecimal> debtEntry : debtMap.entrySet()){
                 Member creditor = debtEntry.getKey();
+                if(debtor.equals(creditor)) continue; //skip self-transactions
                 BigDecimal amount = debtEntry.getValue();
                 result.add(new Transaction(debtor.getNickname(), creditor.getNickname(), amount.doubleValue())); //record transaction
             }

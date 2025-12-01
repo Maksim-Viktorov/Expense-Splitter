@@ -340,6 +340,19 @@ public class BillSplitController {
         }
     }
 
+    // Get one-to-one transactions for a trip
+    @GetMapping("/{tripId}/one-to-one")
+    public ResponseEntity<?> splitBillOneToOne(@PathVariable Long tripId) {
+        Optional<Trip> tripOpt = tripRepository.findById(tripId);
+        if (tripOpt.isPresent()) {
+            Trip trip = tripOpt.get();
+            List<Transaction> transactions = billSplitService.splitBillOneToOne(trip);
+            return ResponseEntity.ok(transactions);
+        } else {
+            return ResponseEntity.badRequest().body("Trip not found");
+        }
+    }
+
     // Get net balances for a trip (map of member nickname -> balance)
     @GetMapping("/{tripId}/getNet")
     public ResponseEntity<?> getNetBalances(@PathVariable Long tripId) {

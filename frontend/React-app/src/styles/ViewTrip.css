@@ -165,15 +165,20 @@
   padding: 1.5rem;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   transition: all 0.3s ease;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  gap: 1rem;
 }
 
 .expense-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
   border-color: #ff69b4;
+}
+
+.expense-info {
+  flex: 1;
 }
 
 .expense-name {
@@ -196,6 +201,21 @@
   font-size: 0.9rem;
   color: #999999;
   margin: 0;
+  margin-bottom: 0.5rem;
+}
+
+.expense-payer {
+  font-family: "Stack Sans Notch", sans-serif;
+  font-size: 0.95rem;
+  color: #555555;
+  margin: 0.3rem 0;
+}
+
+.expense-payees {
+  font-family: "Stack Sans Notch", sans-serif;
+  font-size: 0.95rem;
+  color: #555555;
+  margin: 0.3rem 0;
 }
 
 .edit-expense-btn {

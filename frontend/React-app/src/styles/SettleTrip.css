@@ -13,6 +13,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 2rem;
 }
 
 .settle-title {
@@ -29,6 +30,42 @@
   font-size: 1.1rem;
   color: #666666;
   margin: 0.5rem 0 0 0;
+}
+
+.header-controls {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.mode-buttons {
+  display: flex;
+  gap: 0.5rem;
+  background-color: #f0f0f0;
+  padding: 0.5rem;
+  border-radius: 8px;
+}
+
+.mode-btn {
+  font-family: "Stack Sans Notch", sans-serif;
+  background-color: transparent;
+  color: #666666;
+  border: none;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.mode-btn.active {
+  background-color: #ff69b4;
+  color: white;
+}
+
+.mode-btn:hover {
+  color: #333333;
 }
 
 .back-btn {
@@ -187,6 +224,24 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
+  }
+
+  .header-controls {
+    width: 100%;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .mode-buttons {
+    width: 100%;
+  }
+
+  .mode-btn {
+    flex: 1;
+  }
+
+  .back-btn {
+    width: 100%;
   }
 
   .transaction-card {
