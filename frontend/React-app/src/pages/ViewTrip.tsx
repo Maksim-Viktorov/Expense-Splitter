@@ -60,6 +60,7 @@ function ViewTrip() {
   const [memberBalances, setMemberBalances] = useState<{[key: string]: number}>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [deleting, setDeleting] = useState<number | null>(null);
 
   // Helper function to get member nickname by ID
   const getMemberNickname = (memberId: number): string => {
@@ -79,6 +80,36 @@ function ViewTrip() {
     });
     
     return Array.from(memberIds).map(id => getMemberNickname(id)).join(', ');
+  };
+
+  const handleDeleteExpense = async (expenseId: number) => {
+    if (!window.confirm('Are you sure you want to delete this expense?')) {
+      return;
+    }
+
+    try {
+      setDeleting(expenseId);
+      const response = await fetch(`http://localhost:8080/api/bill-split/deleteExpense/${expenseId}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to delete expense');
+      }
+
+      // Remove from local state
+      setExpenses(prev => prev.filter(e => e.id !== expenseId));
+      
+      // Refresh balances
+      const balancesResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}/getNet`);
+      const balancesData = await balancesResponse.json();
+      setMemberBalances(balancesData);
+    } catch (err) {
+      console.error('Failed to delete expense:', err);
+      setError('Failed to delete expense');
+    } finally {
+      setDeleting(null);
+    }
   };
 
   useEffect(() => {
@@ -177,6 +208,13 @@ function ViewTrip() {
                           onClick={() => navigate(`/trip/${tripId}/new-expense?expenseId=${expense.id}`)}
                         >
                           Edit
+                        </button>
+                        <button 
+                          className="delete-expense-btn"
+                          onClick={() => handleDeleteExpense(expense.id)}
+                          disabled={deleting === expense.id}
+                        >
+                          {deleting === expense.id ? 'Deleting...' : 'Delete'}
                         </button>
                       </div>
                     </div>

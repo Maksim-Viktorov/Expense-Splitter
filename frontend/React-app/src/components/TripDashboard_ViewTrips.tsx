@@ -59,7 +59,7 @@ function TripDashboard_ViewTrips(props: Props) {
                 </div>
                 <div className="trip-right">
                   <p className="trip-details">{item.members} members</p>
-                  <p className="trip-details">€{item.cost} total</p>
+                  <p className="trip-details">€{item.cost.toFixed(2)} total</p>
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'space-between', alignItems: 'center' }}>

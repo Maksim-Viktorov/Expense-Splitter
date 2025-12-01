@@ -30,7 +30,6 @@ const NewExpense: React.FC = () => {
   const [tripMembers, setTripMembers] = useState<Member[]>([]);
   const [selectedMembers, setSelectedMembers] = useState<{[key: number]: boolean}>({});
   const [homeCurrency, setHomeCurrency] = useState('EUR');
-  const [locationCurrency, setLocationCurrency] = useState('EUR');
   const [selectedCurrency, setSelectedCurrency] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -48,7 +47,6 @@ const NewExpense: React.FC = () => {
         const tripResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}`);
         const trip = await tripResponse.json();
         setHomeCurrency(trip.homeCurrency || 'EUR');
-        setLocationCurrency(trip.locationCurrency || 'EUR');
         setSelectedCurrency(trip.locationCurrency || 'EUR'); // Default to destination currency
         
         // Fetch members
@@ -104,11 +102,8 @@ const NewExpense: React.FC = () => {
   }, [tripId, isEditMode, expenseId]);
   const [parseReceipt, setParseReceipt] = useState<File | null>(null);
   const [receiptItems, setReceiptItems] = useState<ReceiptItem[]>([]);
-  const [issues, setIssues] = useState<Record<string, string | null>>({});
+  const [itemAssignments, setItemAssignments] = useState<Record<string, number | null>>({});
   const [isParsing, setIsParsing] = useState(false);
-  // Mock data - replace with actual trip data
-  const tripMembers = ['Alice', 'Bob', 'Charlie', 'Diana'];
-  const destinationCurrency = 'EUR';
 
   const handleReceiptUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -154,6 +149,16 @@ const NewExpense: React.FC = () => {
         setExpenseName(result.expense_name);
       }
 
+      // Set total bill from parsed receipt
+      if (result.total) {
+        setTotalBill(result.total.toString());
+      }
+
+      // Set currency if detected
+      if (result.currency) {
+        setSelectedCurrency(result.currency);
+      }
+
       const backendItems = (result.line_items ?? result.items ?? []) as LineItem[];
 
       console.log("Backend items:", backendItems);
@@ -176,16 +181,30 @@ const NewExpense: React.FC = () => {
     setIsParsing(false);
   };
 
+  // Auto-scroll when dragging near screen edges
+  const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
+    const scrollThreshold = 100; // pixels from edge to start scrolling
+    const scrollSpeed = 15;
+    
+    if (e.clientY > window.innerHeight - scrollThreshold) {
+      // Near bottom - scroll down
+      window.scrollBy(0, scrollSpeed);
+    } else if (e.clientY < scrollThreshold) {
+      // Near top - scroll up
+      window.scrollBy(0, -scrollSpeed);
+    }
+  };
+
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>, itemId: string) => {
     e.dataTransfer.setData("text", itemId);
   }
 
-  const handleOnDrop = (e: React.DragEvent<HTMLDivElement>, member: string) => {
+  const handleOnDrop = (e: React.DragEvent<HTMLDivElement>, memberId: number) => {
     e.preventDefault();
     const itemId = e.dataTransfer.getData("text");
-    setIssues((prev) => ({
+    setItemAssignments((prev) => ({
       ...prev,
-      [itemId]: member,
+      [itemId]: memberId,
     }));
   };
 
@@ -204,10 +223,19 @@ const NewExpense: React.FC = () => {
       return;
     }
 
-    const selectedMemberIds = Object.keys(selectedMembers).filter(id => selectedMembers[parseInt(id)]);
-    if (selectedMemberIds.length === 0) {
-      setError('Please select at least one member to split with');
-      return;
+    // Validate based on split type
+    if (splitType === 'dutch') {
+      const selectedMemberIds = Object.keys(selectedMembers).filter(id => selectedMembers[parseInt(id)]);
+      if (selectedMemberIds.length === 0) {
+        setError('Please select at least one member to split with');
+        return;
+      }
+    } else if (splitType === 'individual') {
+      const assignedItems = Object.values(itemAssignments).filter(id => id !== null);
+      if (assignedItems.length === 0) {
+        setError('Please assign at least one item to a member');
+        return;
+      }
     }
 
     try {
@@ -215,6 +243,7 @@ const NewExpense: React.FC = () => {
       setError('');
 
       let finalAmount = parseFloat(totalBill);
+      let conversionRate = 1;
 
       // Convert to home currency if different currency selected
       if (selectedCurrency !== homeCurrency) {
@@ -223,8 +252,8 @@ const NewExpense: React.FC = () => {
             `http://localhost:8080/api/exchange-rate/${selectedCurrency}/${homeCurrency}`
           );
           if (rateResponse.ok) {
-            const rate = await rateResponse.json();
-            finalAmount = parseFloat(totalBill) * rate;
+            conversionRate = await rateResponse.json();
+            finalAmount = parseFloat(totalBill) * conversionRate;
           } else {
             throw new Error('Failed to get exchange rate');
           }
@@ -236,27 +265,58 @@ const NewExpense: React.FC = () => {
         }
       }
 
-      const itemsPerPerson = finalAmount / selectedMemberIds.length;
+      let expensePayload;
 
-      // Create expense payload (amount already converted to home currency)
-      const expensePayload = {
-        payerId: parseInt(whoPaid),
-        totalAmount: finalAmount,
-        description: expenseName,
-        dateTime: new Date().toISOString(),
-        receiptUrl: receipt ? `receipt-${Date.now()}` : null,
-        equalSplit: true,
-        items: [
-          {
-            price: itemsPerPerson,
-            quantity: selectedMemberIds.length,
-            assignations: selectedMemberIds.map(memberId => ({
-              memberId: parseInt(memberId),
+      if (splitType === 'individual' && receiptItems.length > 0) {
+        // Individual split based on parsed receipt items
+        const items = receiptItems
+          .filter(item => itemAssignments[item.id] !== null && itemAssignments[item.id] !== undefined)
+          .map(item => {
+            const price = (item.line_total || item.unit_price || 0) * conversionRate;
+            const memberId = itemAssignments[item.id]!;
+            return {
+              price: price,
               quantity: 1,
-            })),
-          },
-        ],
-      };
+              assignations: [{
+                memberId: memberId,
+                quantity: 1,
+              }],
+            };
+          });
+
+        expensePayload = {
+          payerId: parseInt(whoPaid),
+          totalAmount: finalAmount,
+          description: expenseName,
+          dateTime: new Date().toISOString(),
+          receiptUrl: receipt ? `receipt-${Date.now()}` : null,
+          equalSplit: false,
+          items: items,
+        };
+      } else {
+        // Dutch (equal) split
+        const selectedMemberIds = Object.keys(selectedMembers).filter(id => selectedMembers[parseInt(id)]);
+        const itemsPerPerson = finalAmount / selectedMemberIds.length;
+
+        expensePayload = {
+          payerId: parseInt(whoPaid),
+          totalAmount: finalAmount,
+          description: expenseName,
+          dateTime: new Date().toISOString(),
+          receiptUrl: receipt ? `receipt-${Date.now()}` : null,
+          equalSplit: true,
+          items: [
+            {
+              price: itemsPerPerson,
+              quantity: selectedMemberIds.length,
+              assignations: selectedMemberIds.map(memberId => ({
+                memberId: parseInt(memberId),
+                quantity: 1,
+              })),
+            },
+          ],
+        };
+      }
 
       const response = await fetch(
         isEditMode && expenseId 
@@ -376,37 +436,133 @@ const NewExpense: React.FC = () => {
             </select>
           </div>
 
-          <div className="members-split">
-            <h4>Split between:</h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {tripMembers.map((member) => (
-                <label key={member.id} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <input
-                    type="checkbox"
-                    checked={selectedMembers[member.id] || false}
-                    onChange={() => toggleMemberSelection(member.id)}
-                  />
-                  <span>{member.nickname}</span>
-                </label>
-              ))}
-            </div>
-          </div>
+          {splitType === 'dutch' && (
+            <>
+              <div className="members-split">
+                <h4>Split between:</h4>
+                <div className="members-grid">
+                  {tripMembers.map((member) => (
+                    <label 
+                      key={member.id} 
+                      className={`member-checkbox ${selectedMembers[member.id] ? 'selected' : ''}`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedMembers[member.id] || false}
+                        onChange={() => toggleMemberSelection(member.id)}
+                      />
+                      <span>{member.nickname}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
 
-          <div className="receipt-upload">
-            <h4>Receipt (Optional)</h4>
-            <div className="file-upload">
-              <input
-                type="file"
-                id="receipt"
-                accept="image/*"
-                onChange={handleReceiptUpload}
-                className="file-input"
-              />
-              <label htmlFor="receipt" className="file-label">
-                {receipt ? receipt.name : 'Upload receipt photo'}
-              </label>
+              <div className="receipt-upload">
+                <h4>Receipt (Optional)</h4>
+                <div className="file-upload">
+                  <input
+                    type="file"
+                    id="receipt"
+                    accept="image/*"
+                    onChange={handleReceiptUpload}
+                    className="file-input"
+                  />
+                  <label htmlFor="receipt" className="file-label">
+                    {receipt ? receipt.name : 'Upload receipt photo'}
+                  </label>
+                </div>
+              </div>
+            </>
+          )}
+
+          {splitType === 'individual' && (
+            <div className="receipt-parse">
+              <h4>Upload Receipt to Parse</h4>
+              <div className="file-upload">
+                <input
+                  type="file"
+                  id="parse-receipt"
+                  accept="image/*"
+                  onChange={(e) => {
+                    if (e.target.files && e.target.files[0]) {
+                      setParseReceipt(e.target.files[0]);
+                    }
+                  }}
+                  className="file-input"
+                  disabled={isParsing}
+                />
+                <label htmlFor="parse-receipt" className="file-label">
+                  {parseReceipt ? parseReceipt.name : 'Upload receipt photo'}
+                </label>
+              </div>
+              <button
+                className="parse-button"
+                onClick={handleParseClick}
+                disabled={!parseReceipt || isParsing}
+              >
+                {isParsing ? 'Parsing...' : 'Parse Receipt'}
+              </button>
+
+              {isParsing && (
+                <div className="receipt-loading">
+                  <div className="receipt-spinner" />
+                  <span>Parsing receipt...</span>
+                </div>
+              )}
+
+              {!isParsing && receiptItems.length > 0 && (
+                <div className="items-container">
+                  <h4>Drag items to assign to members</h4>
+                  <div className="item-list">
+                    {receiptItems.map((item) => (
+                      <div
+                        className="item"
+                        key={item.id}
+                        draggable
+                        onDragStart={(e) => handleDragStart(e, item.id)}
+                        onDrag={handleDrag}
+                      >
+                        <span>{item.name}</span>
+                        <span>
+                          {item.line_total !== null ? item.line_total : 0} {selectedCurrency}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="drop-zones">
+                    {tripMembers.map((member) => (
+                      <div
+                        className="member-zone"
+                        key={member.id}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => handleOnDrop(e, member.id)}
+                      >
+                        <h5>{member.nickname}</h5>
+                        {receiptItems
+                          .filter((item) => itemAssignments[item.id] === member.id)
+                          .map((item) => (
+                            <div key={item.id} className="member-item">
+                              <span>{item.name}</span>
+                              <span>
+                                {item.line_total ?? 0} {selectedCurrency}
+                              </span>
+                            </div>
+                          ))}
+                        <div className="member-total">
+                          Total:&nbsp;
+                          {receiptItems
+                            .filter((item) => itemAssignments[item.id] === member.id)
+                            .reduce((sum, item) => sum + (item.line_total ?? 0), 0)
+                            .toFixed(2)}
+                          &nbsp;{selectedCurrency}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
+          )}
 
           <button 
             className="save-button" 
