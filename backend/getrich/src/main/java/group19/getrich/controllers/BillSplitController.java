@@ -76,8 +76,9 @@ public class BillSplitController {
         if (username == null || username.isBlank()) {
             return ResponseEntity.badRequest().body("username required");
         }
-        if (userRepository.existsByUsername(username)) {
-            return ResponseEntity.status(409).body("username already exists");
+        if (userRepository.existsByUsername(username)) {    //if exists, return existing
+            Optional<User> existing = userRepository.findByUsername(username);
+            return ResponseEntity.ok(Map.of("id", existing.get().getId(), "username", existing.get().getUsername()));
         }
         User u = new User();
         u.setUsername(username);
