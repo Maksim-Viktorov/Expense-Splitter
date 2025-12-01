@@ -1,6 +1,7 @@
 stages:
   - build
   - test
+  - docker
 
 variables:
   DOCKER_IMAGE: folashaa/getrich 
@@ -33,10 +34,10 @@ docker-build-push:
     DOCKER_TLS_CERTDIR: "/certs"
   script:
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
-    - docker build -t mydockerhub/getrich:$CI_COMMIT_SHA .
-    - docker tag mydockerhub/getrich:$CI_COMMIT_SHA mydockerhub/getrich:latest
-    - docker push mydockerhub/getrich:$CI_COMMIT_SHA
-    - docker push mydockerhub/getrich:latest
+    - docker build -t $DOCKER_IMAGE:$CI_COMMIT_SHA .
+    - docker tag $DOCKER_IMAGE:$CI_COMMIT_SHA $DOCKER_IMAGE:latest
+    - docker push $DOCKER_IMAGE:$CI_COMMIT_SHA
+    - docker push $DOCKER_IMAGE:latest
     - docker push $DOCKER_IMAGE:$CI_COMMIT_SHA
   only:
     - main
