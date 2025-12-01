@@ -18,7 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import group19.getrich.Models.ReceiptParseResult;
+import group19.getrich.models.ReceiptParseResult;
 
 
 @Service

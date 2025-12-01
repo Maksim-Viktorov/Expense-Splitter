@@ -1,4 +1,4 @@
-package group19.getrich.Models;
+package group19.getrich.models;
 
 import java.util.List;
 
