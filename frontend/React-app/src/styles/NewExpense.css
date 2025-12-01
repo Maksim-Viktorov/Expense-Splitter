@@ -57,6 +57,16 @@
     text-align: left;
 }
 
+.receipt-parse {
+    margin: 15px auto;
+    width: 60%;
+}
+
+.receipt-parse h4 {
+    margin: 0 0 15px 0;
+    text-align: left;
+}
+
 .expense-name-input,
 .who-paid-select {
     flex: 1;
@@ -203,3 +213,110 @@
 .save-button:hover {
     background-color: #ff91a4;
 }
+
+
+.receipt-parse span{
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    margin: 10px;
+}
+
+.parse-button{
+    border: line;
+    border-color: #ffb6c1;
+    border-radius: 10px;
+    padding: 2px;
+    margin: 3px;
+    background-color: #ff91a4;
+    text-decoration-color: #333;
+}
+
+.items-container {
+    margin-top: 20px;
+}
+
+.items-container h4 {
+    margin: 0 0 15px 0;
+    color: #333;
+    font-weight: 600;
+}
+
+.item-list {
+    border: 2px dashed #ffb6c1;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    min-height: 100px;
+    background-color: #fafafa;
+}
+
+.item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    margin: 8px 0;
+    background-color: white;
+    border: 1px solid #ffb6c1;
+    border-radius: 8px;
+    cursor: grab;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.item:active {
+    cursor: grabbing;
+}
+
+.drop-zones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.member-zone {
+    border: 2px solid #ffb6c1;
+    border-radius: 8px;
+    padding: 15px;
+    min-height: 120px;
+    background-color: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.member-zone h5 {
+    margin: 0 0 12px 0;
+    color: #333;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.member-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    margin: 6px 0;
+    background-color: #fff5f8;
+    border: 1px solid #ffb6c1;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.member-total {
+    margin-top: 12px;
+    padding: 10px;
+    background-color: #ffb6c1;
+    color: white;
+    border-radius: 6px;
+    font-weight: 600;
+    text-align: center;
+    font-size: 0.95rem;
+}
+
+

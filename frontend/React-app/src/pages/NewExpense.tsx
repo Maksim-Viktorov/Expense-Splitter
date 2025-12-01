@@ -7,12 +7,20 @@ interface Member {
   nickname: string;
 }
 
+
 const NewExpense: React.FC = () => {
   const navigate = useNavigate();
   const { tripId } = useParams();
   const [searchParams] = useSearchParams();
   const expenseId = searchParams.get('expenseId');
   const isEditMode = !!expenseId;
+
+  type ReceiptItem = {
+  id: string;
+  name: string;
+  unit_price: number | null;
+  line_total: number | null;
+  };
   
   const [expenseName, setExpenseName] = useState('');
   const [splitType, setSplitType] = useState<'dutch' | 'individual'>('dutch');
@@ -94,12 +102,94 @@ const NewExpense: React.FC = () => {
     
     fetchTripData();
   }, [tripId, isEditMode, expenseId]);
+  const [parseReceipt, setParseReceipt] = useState<File | null>(null);
+  const [receiptItems, setReceiptItems] = useState<ReceiptItem[]>([]);
+  const [issues, setIssues] = useState<Record<string, string | null>>({});
+  const [isParsing, setIsParsing] = useState(false);
+  // Mock data - replace with actual trip data
+  const tripMembers = ['Alice', 'Bob', 'Charlie', 'Diana'];
+  const destinationCurrency = 'EUR';
 
   const handleReceiptUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setReceipt(e.target.files[0]);
     }
   };
+
+  const handleParseClick = async () => {
+    if (!parseReceipt){
+      return;
+    }
+
+    const file = parseReceipt;
+    const data = new FormData();
+    data.append("receipt", file);
+
+    setIsParsing(true);
+
+    try{
+      const response = await fetch("http://localhost:8080/api/gemini/parse-receipt", {
+        method: "POST",
+        body: data,
+      });
+
+      type LineItem = {
+        name: string;
+        unit_price: number | null;
+        line_total: number | null;
+      };
+
+      type Result = {
+        expense_name?: string | null;
+        total?: number | null;
+        currency?: string | null;
+        line_items?: LineItem[];
+        items?: LineItem[];
+      };
+
+      const result: Result = await response.json();
+      console.log("Backend result:", result);
+
+      if (result.expense_name) {
+        setExpenseName(result.expense_name);
+      }
+
+      const backendItems = (result.line_items ?? result.items ?? []) as LineItem[];
+
+      console.log("Backend items:", backendItems);
+      const convertedItems = [];
+      for(let i = 0; i < backendItems.length; i++){
+        const og = backendItems[i];
+        const newItem = {
+          id: `item-${i}`,
+          name: og.name,
+          unit_price: og.unit_price,
+          line_total: og.line_total
+        };
+
+        convertedItems.push(newItem);
+      }
+
+      setReceiptItems(convertedItems);
+    } catch (err: any){
+    }
+    setIsParsing(false);
+  };
+
+  const handleDragStart = (e: React.DragEvent<HTMLDivElement>, itemId: string) => {
+    e.dataTransfer.setData("text", itemId);
+  }
+
+  const handleOnDrop = (e: React.DragEvent<HTMLDivElement>, member: string) => {
+    e.preventDefault();
+    const itemId = e.dataTransfer.getData("text");
+    setIssues((prev) => ({
+      ...prev,
+      [itemId]: member,
+    }));
+  };
+
+
 
   const toggleMemberSelection = (memberId: number) => {
     setSelectedMembers(prev => ({
