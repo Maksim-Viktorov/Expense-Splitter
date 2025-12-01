@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,6 +22,7 @@ import group19.getrich.repositories.ExpenseRepository;
 import group19.getrich.repositories.TripRepository;
 import group19.getrich.repositories.MemberRepository;
 import group19.getrich.repositories.UserRepository;
+import group19.getrich.repositories.ItemRepository;
 import group19.getrich.services.BillSplitService;
 import group19.getrich.mappers.ExpenseMapper;
 import group19.getrich.mappers.ItemMapper;
@@ -42,6 +44,7 @@ public class BillSplitController {
     private final ExpenseRepository expenseRepository;
     private final MemberRepository memberRepository;
     private final UserRepository userRepository;
+    private final ItemRepository itemRepository;
     private final TripMapper tripMapper;
     private final MemberMapper memberMapper;
     private final ExpenseMapper expenseMapper;
@@ -53,6 +56,7 @@ public class BillSplitController {
                                ExpenseRepository expenseRepository,
                                MemberRepository memberRepository,
                                UserRepository userRepository,
+                               ItemRepository itemRepository,
                                ExpenseMapper expenseMapper,
                                ItemMapper itemMapper,
                                AssignationMapper assignationMapper,
@@ -63,6 +67,7 @@ public class BillSplitController {
         this.expenseRepository = expenseRepository;
         this.memberRepository = memberRepository;
         this.userRepository = userRepository;
+        this.itemRepository = itemRepository;
         this.expenseMapper = expenseMapper;
         this.itemMapper = itemMapper;
         this.assignationMapper = assignationMapper;
@@ -194,6 +199,78 @@ public class BillSplitController {
 
         expense.setItems(items);
 
+        Expense saved = expenseRepository.save(expense);
+        ExpenseDTO savedDTO = expenseMapper.toDTO(saved);
+        return ResponseEntity.ok(savedDTO);
+    }
+
+    @PostMapping("/expenses/{expenseId}")   //weird workaround for PUT not working, currently just delete and add new
+    public ResponseEntity<?> updateExpense(
+            @PathVariable Long expenseId,
+            @RequestBody ExpenseDTO expenseDTO)
+    {
+        Optional<Expense> expenseOpt = expenseRepository.findById(expenseId);
+        if (expenseOpt.isEmpty()) {
+            return ResponseEntity.badRequest().body("Expense not found");
+        }
+
+        Expense oldExpense = expenseOpt.get();
+        Long tripId = oldExpense.getTrip().getId();
+        
+        // Delete the old expense, cascade will delete items and assignations
+        expenseRepository.delete(oldExpense);
+
+        // Create new expense with updated data
+        Expense expense = expenseMapper.toEntity(expenseDTO);
+        expense.setTrip(tripRepository.findById(tripId).get());
+        
+        // Resolve payer
+        if (expenseDTO.getPayerId() != null) {
+            var payerOpt = memberRepository.findById(expenseDTO.getPayerId());
+            if (payerOpt.isEmpty()) {
+                return ResponseEntity.badRequest().body("Payer not found");
+            }
+            expense.setPayer(payerOpt.get());
+        }
+
+        // Map and set items + resolve assignation member references
+        List<Item> items = expenseDTO.getItems().stream()
+            .map(itemDTO -> {
+                Item item = itemMapper.toEntity(itemDTO);
+                item.setExpense(expense);
+
+                List<Assignation> assignations = itemDTO.getAssignations().stream()
+                    .map(aDTO -> {
+                        Assignation a = assignationMapper.toEntity(aDTO);
+                        if (aDTO.getMemberId() != null) {
+                            var memberOpt = memberRepository.findById(aDTO.getMemberId());
+                            if (memberOpt.isEmpty()) {
+                                a.setMember(null);
+                            } else {
+                                a.setMember(memberOpt.get());
+                            }
+                        } else {
+                            a.setMember(null);
+                        }
+                        a.setItem(item);
+                        return a;
+                    })
+                    .collect(Collectors.toList());
+                item.setAssignations(assignations);
+                return item;
+            })
+            .collect(Collectors.toList());
+
+        // Validate that all assignation members were found
+        for (Item it : items) {
+            for (Assignation a : it.getAssignations()) {
+                if (a.getMember() == null) {
+                    return ResponseEntity.badRequest().body("Assignation member not found");
+                }
+            }
+        }
+
+        expense.setItems(items);
         Expense saved = expenseRepository.save(expense);
         ExpenseDTO savedDTO = expenseMapper.toDTO(saved);
         return ResponseEntity.ok(savedDTO);

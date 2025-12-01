@@ -115,7 +115,12 @@ function ViewTrip() {
                       <p className="expense-date">{new Date(expense.dateTime).toLocaleDateString()}</p>
                     </div>
                     <div className="expense-actions">
-                      <button className="edit-expense-btn">Edit</button>
+                      <button 
+                        className="edit-expense-btn"
+                        onClick={() => navigate(`/trip/${tripId}/new-expense?expenseId=${expense.id}`)}
+                      >
+                        Edit
+                      </button>
                     </div>
                   </div>
                 ))

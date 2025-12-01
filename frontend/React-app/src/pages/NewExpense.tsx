@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import '../styles/NewExpense.css';
 
 interface Member {
@@ -10,6 +10,9 @@ interface Member {
 const NewExpense: React.FC = () => {
   const navigate = useNavigate();
   const { tripId } = useParams();
+  const [searchParams] = useSearchParams();
+  const expenseId = searchParams.get('expenseId');
+  const isEditMode = !!expenseId;
   
   const [expenseName, setExpenseName] = useState('');
   const [splitType, setSplitType] = useState<'dutch' | 'individual'>('dutch');
@@ -41,12 +44,42 @@ const NewExpense: React.FC = () => {
         const members = await membersResponse.json();
         setTripMembers(members);
         
-        // Initialize selectedMembers (all members selected by default)
-        const initialSelected: {[key: number]: boolean} = {};
-        members.forEach((m: Member) => {
-          initialSelected[m.id] = true;
-        });
-        setSelectedMembers(initialSelected);
+        // If editing, fetch the expense details
+        if (isEditMode && expenseId) {
+          try {
+            const expensesResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}/expenses`);
+            const expenses = await expensesResponse.json();
+            const expense = expenses.find((e: any) => e.id === parseInt(expenseId));
+            
+            if (expense) {
+              setExpenseName(expense.description);
+              setTotalBill(expense.totalAmount.toString());
+              if (expense.payer?.id) {
+                setWhoPaid(expense.payer.id.toString());
+              }
+              
+              const selectedMemberIds: {[key: number]: boolean} = {};
+              if (expense.items && expense.items.length > 0) {
+                expense.items.forEach((item: any) => {
+                  item.assignations?.forEach((assignation: any) => {
+                    if (assignation.member) {
+                      selectedMemberIds[assignation.member.id] = true;
+                    }
+                  });
+                });
+              }
+              setSelectedMembers(selectedMemberIds);
+            }
+          } catch (err) {
+            console.warn('Could not fetch expense for editing:', err);
+          }
+        } else {
+          const initialSelected: {[key: number]: boolean} = {};
+          members.forEach((m: Member) => {
+            initialSelected[m.id] = true;
+          });
+          setSelectedMembers(initialSelected);
+        }
       } catch (err) {
         console.error('Failed to fetch trip data:', err);
         setError('Failed to load trip data');
@@ -56,7 +89,7 @@ const NewExpense: React.FC = () => {
     };
     
     fetchTripData();
-  }, [tripId]);
+  }, [tripId, isEditMode, expenseId]);
 
   const handleReceiptUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -109,11 +142,16 @@ const NewExpense: React.FC = () => {
         ],
       };
 
-      const response = await fetch(`http://localhost:8080/api/bill-split/${tripId}/expenses`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(expensePayload),
-      });
+      const response = await fetch(
+        isEditMode && expenseId 
+          ? `http://localhost:8080/api/bill-split/expenses/${expenseId}`
+          : `http://localhost:8080/api/bill-split/${tripId}/expenses`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(expensePayload),
+        }
+      );
 
       if (!response.ok) {
         throw new Error('Failed to save expense');
@@ -131,7 +169,7 @@ const NewExpense: React.FC = () => {
   return (
     <div className="new-expense">
       <div className="new-expense-header">
-        <h1 className="new-expense-title">Add New Expense</h1>
+        <h1 className="new-expense-title">{isEditMode ? 'Edit Expense' : 'Add New Expense'}</h1>
       </div>
 
       {loading && <div style={{padding: '20px', textAlign: 'center'}}>Loading trip data...</div>}
