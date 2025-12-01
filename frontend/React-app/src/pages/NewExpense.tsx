@@ -1,6 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import '../styles/NewExpense.css';
+
+interface Member {
+  id: number;
+  nickname: string;
+}
 
 const NewExpense: React.FC = () => {
   const navigate = useNavigate();
@@ -11,10 +16,47 @@ const NewExpense: React.FC = () => {
   const [totalBill, setTotalBill] = useState('');
   const [whoPaid, setWhoPaid] = useState('');
   const [receipt, setReceipt] = useState<File | null>(null);
+  const [tripMembers, setTripMembers] = useState<Member[]>([]);
+  const [selectedMembers, setSelectedMembers] = useState<{[key: number]: boolean}>({});
+  const [destinationCurrency, setDestinationCurrency] = useState('EUR');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
-  // Mock data - replace with actual trip data
-  const tripMembers = ['Alice', 'Bob', 'Charlie', 'Diana'];
-  const destinationCurrency = 'EUR';
+  // Fetch trip data and members on mount
+  useEffect(() => {
+    const fetchTripData = async () => {
+      if (!tripId) return;
+      
+      try {
+        setLoading(true);
+        
+        // Fetch trip details
+        const tripResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}`);
+        const trip = await tripResponse.json();
+        setDestinationCurrency(trip.locationCurrency || 'EUR');
+        
+        // Fetch members
+        const membersResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}/members`);
+        const members = await membersResponse.json();
+        setTripMembers(members);
+        
+        // Initialize selectedMembers (all members selected by default)
+        const initialSelected: {[key: number]: boolean} = {};
+        members.forEach((m: Member) => {
+          initialSelected[m.id] = true;
+        });
+        setSelectedMembers(initialSelected);
+      } catch (err) {
+        console.error('Failed to fetch trip data:', err);
+        setError('Failed to load trip data');
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchTripData();
+  }, [tripId]);
 
   const handleReceiptUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -22,16 +64,68 @@ const NewExpense: React.FC = () => {
     }
   };
 
-  const handleSave = () => {
-    // Handle save logic here
-    console.log({
-      expenseName,
-      splitType,
-      totalBill,
-      whoPaid,
-      receipt
-    });
-    navigate(`/trip/${tripId}`);
+  const toggleMemberSelection = (memberId: number) => {
+    setSelectedMembers(prev => ({
+      ...prev,
+      [memberId]: !prev[memberId],
+    }));
+  };
+
+  const handleSave = async () => {
+    if (!tripId || !expenseName || !whoPaid || !totalBill) {
+      setError('Please fill in all required fields');
+      return;
+    }
+
+    const selectedMemberIds = Object.keys(selectedMembers).filter(id => selectedMembers[parseInt(id)]);
+    if (selectedMemberIds.length === 0) {
+      setError('Please select at least one member to split with');
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError('');
+
+      const itemsPerPerson = parseFloat(totalBill) / selectedMemberIds.length;
+
+      // Create expense payload
+      const expensePayload = {
+        payerId: parseInt(whoPaid),
+        totalAmount: parseFloat(totalBill),
+        description: expenseName,
+        dateTime: new Date().toISOString(),
+        receiptUrl: receipt ? `receipt-${Date.now()}` : null,
+        equalSplit: true,
+        items: [
+          {
+            price: itemsPerPerson,
+            quantity: selectedMemberIds.length,
+            assignations: selectedMemberIds.map(memberId => ({
+              memberId: parseInt(memberId),
+              quantity: 1,
+            })),
+          },
+        ],
+      };
+
+      const response = await fetch(`http://localhost:8080/api/bill-split/${tripId}/expenses`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(expensePayload),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to save expense');
+      }
+
+      navigate(`/trip/${tripId}`);
+    } catch (err) {
+      console.error('Failed to save expense:', err);
+      setError('Failed to save expense. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -40,97 +134,118 @@ const NewExpense: React.FC = () => {
         <h1 className="new-expense-title">Add New Expense</h1>
       </div>
 
-      <div className="form-section">
-        <div className="expense-name">
-          <h4>Expense Name</h4>
-          <input
-            type="text"
-            className="expense-name-input"
-            value={expenseName}
-            onChange={(e) => setExpenseName(e.target.value)}
-            placeholder="Enter expense name"
-          />
-        </div>
+      {loading && <div style={{padding: '20px', textAlign: 'center'}}>Loading trip data...</div>}
+      {error && <div style={{padding: '20px', color: 'red'}}>{error}</div>}
 
-        <div className="split-type">
-          <h4>Split?</h4>
-          <div className="split-options">
-            <label className={`split-option ${splitType === 'dutch' ? 'active' : ''}`}>
-              <input
-                type="radio"
-                value="dutch"
-                checked={splitType === 'dutch'}
-                onChange={(e) => setSplitType(e.target.value as 'dutch')}
-              />
-              <span>Dutch</span>
-            </label>
-            <label className={`split-option ${splitType === 'individual' ? 'active' : ''}`}>
-              <input
-                type="radio"
-                value="individual"
-                checked={splitType === 'individual'}
-                onChange={(e) => setSplitType(e.target.value as 'individual')}
-              />
-              <span>Individual Contribution</span>
-            </label>
+      {!loading && (
+        <div className="form-section">
+          <div className="expense-name">
+            <h4>Expense Name</h4>
+            <input
+              type="text"
+              className="expense-name-input"
+              value={expenseName}
+              onChange={(e) => setExpenseName(e.target.value)}
+              placeholder="Enter expense name"
+            />
           </div>
-        </div>
 
-        {splitType === 'dutch' && (
-          <>
-            <div className="total-bill">
-              <h4>Total Bill</h4>
-              <div className="currency-input">
-                <span className="currency-prefix">{destinationCurrency}</span>
+          <div className="split-type">
+            <h4>Split?</h4>
+            <div className="split-options">
+              <label className={`split-option ${splitType === 'dutch' ? 'active' : ''}`}>
                 <input
-                  type="number"
-                  className="bill-input"
-                  value={totalBill}
-                  onChange={(e) => setTotalBill(e.target.value)}
-                  placeholder="0.00"
-                  step="0.01"
+                  type="radio"
+                  value="dutch"
+                  checked={splitType === 'dutch'}
+                  onChange={(e) => setSplitType(e.target.value as 'dutch')}
                 />
-              </div>
-            </div>
-
-            <div className="who-paid">
-              <h4>Who Paid</h4>
-              <select
-                className="who-paid-select"
-                value={whoPaid}
-                onChange={(e) => setWhoPaid(e.target.value)}
-              >
-                <option value="">Select member</option>
-                {tripMembers.map((member) => (
-                  <option key={member} value={member}>
-                    {member}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="receipt-upload">
-              <h4>Receipt (Optional)</h4>
-              <div className="file-upload">
+                <span>Dutch (Equal Split)</span>
+              </label>
+              <label className={`split-option ${splitType === 'individual' ? 'active' : ''}`}>
                 <input
-                  type="file"
-                  id="receipt"
-                  accept="image/*"
-                  onChange={handleReceiptUpload}
-                  className="file-input"
+                  type="radio"
+                  value="individual"
+                  checked={splitType === 'individual'}
+                  onChange={(e) => setSplitType(e.target.value as 'individual')}
                 />
-                <label htmlFor="receipt" className="file-label">
-                  {receipt ? receipt.name : 'Upload receipt photo'}
+                <span>Individual Contribution</span>
+              </label>
+            </div>
+          </div>
+
+          <div className="total-bill">
+            <h4>Total Bill</h4>
+            <div className="currency-input">
+              <span className="currency-prefix">{destinationCurrency}</span>
+              <input
+                type="number"
+                className="bill-input"
+                value={totalBill}
+                onChange={(e) => setTotalBill(e.target.value)}
+                placeholder="0.00"
+                step="0.01"
+              />
+            </div>
+          </div>
+
+          <div className="who-paid">
+            <h4>Who Paid</h4>
+            <select
+              className="who-paid-select"
+              value={whoPaid}
+              onChange={(e) => setWhoPaid(e.target.value)}
+            >
+              <option value="">Select member</option>
+              {tripMembers.map((member) => (
+                <option key={member.id} value={member.id}>
+                  {member.nickname}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="members-split">
+            <h4>Split between:</h4>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {tripMembers.map((member) => (
+                <label key={member.id} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <input
+                    type="checkbox"
+                    checked={selectedMembers[member.id] || false}
+                    onChange={() => toggleMemberSelection(member.id)}
+                  />
+                  <span>{member.nickname}</span>
                 </label>
-              </div>
+              ))}
             </div>
-          </>
-        )}
+          </div>
 
-        <button className="save-button" onClick={handleSave}>
-          Save Expense
-        </button>
-      </div>
+          <div className="receipt-upload">
+            <h4>Receipt (Optional)</h4>
+            <div className="file-upload">
+              <input
+                type="file"
+                id="receipt"
+                accept="image/*"
+                onChange={handleReceiptUpload}
+                className="file-input"
+              />
+              <label htmlFor="receipt" className="file-label">
+                {receipt ? receipt.name : 'Upload receipt photo'}
+              </label>
+            </div>
+          </div>
+
+          <button 
+            className="save-button" 
+            onClick={handleSave}
+            disabled={saving}
+          >
+            {saving ? 'Saving...' : 'Save Expense'}
+          </button>
+        </div>
+      )}
     </div>
   );
 };
