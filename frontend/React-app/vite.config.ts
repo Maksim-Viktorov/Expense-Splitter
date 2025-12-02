@@ -14,6 +14,11 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
-    host: true
+    host: true,
+    watch: {
+      // Use polling for environments with limited file watchers (like Coder)
+      usePolling: true,
+      interval: 1000,
+    },
   }
 })

@@ -74,9 +74,14 @@ graph TD
 
 1. Clone the repository
 
-2. * Start the backend by navigating to backend folder. Start the database using Docker first and then run the application.
-   * Note that for MVP, the secrets for currency exchange API and Gemini is hidden. For now the related endpoints are unreachable.
+2. Run the following commands: 
+  paste into terminal. 
+  u should be in the coder workspace level (outside project19 folder)
 
-3. * Start the frontend by navigating to: cd frontend/React-app.
-   * Then install the dependencies : npm install.
-   * Then run the frontend by npm run dev. You should be able to see frontend page on http://localhost:5173/
+   ```bash
+   cd project19
+   chmod a+x start.sh
+   ./start.sh
+   ```
+
+3. Wait until it says that the frontend build is successful.

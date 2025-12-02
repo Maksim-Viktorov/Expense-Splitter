@@ -14,9 +14,9 @@ public class WebConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins(
+                        .allowedOriginPatterns(
                             "http://localhost:5173",  // local dev
-                            "https://5173--main--splitt-share--chzhao.coder.scss.tcd.ie"  // Coder frontend
+                            "https://*.coder.scss.tcd.ie"  // Any Coder user
                         )
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                         .allowedHeaders("*")
