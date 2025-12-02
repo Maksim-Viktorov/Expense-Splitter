@@ -19,10 +19,10 @@ echo "Backend starting (PID: $!) - logs in backend/getrich/backend.log"
 # Wait for backend
 echo "Waiting for backend..."
 for i in {1..30}; do
-  if nc -z localhost 8080 2>/dev/null; then
+  if curl -s http://localhost:8080/api/health >/dev/null 2>&1; then
     echo "Backend ready!"
     break
-  fi
+fi
   echo "Waiting... ($i/30)"
   sleep 2
 done
