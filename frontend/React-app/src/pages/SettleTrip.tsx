@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import "../styles/SettleTrip.css";
+import { API_BASE } from '../config';
 
 interface Transaction {
   fromAccount: string;
@@ -44,14 +45,14 @@ function SettleTrip() {
         setLoading(true);
 
         // Fetch trip details
-        const tripResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}`);
+        const tripResponse = await fetch(`${API_BASE}/api/bill-split/${tripId}`);
         const tripData = await tripResponse.json();
         setTrip(tripData);
 
         // Fetch transactions based on mode
         const endpoint = mode === 'minimum' 
-          ? `http://localhost:8080/api/bill-split/${tripId}/minimum`
-          : `http://localhost:8080/api/bill-split/${tripId}/one-to-one`;
+          ? `${API_BASE}/api/bill-split/${tripId}/minimum`
+          : `${API_BASE}/api/bill-split/${tripId}/one-to-one`;
         
         const transactionsResponse = await fetch(endpoint);
         const transactionsData = await transactionsResponse.json();
