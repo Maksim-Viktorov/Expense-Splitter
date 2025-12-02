@@ -16,10 +16,9 @@ build-job:
     - cd getrich
     - mvn -B -DskipTests clean package
   artifacts:
-  paths:
-    - backend/getrich/target/*.jar
-  expire_in: 1 hour
-
+    paths:
+      - backend/getrich/target/*.jar
+    expire_in: 1 hour
 
 test:
   stage: test
@@ -31,7 +30,7 @@ test:
     - mvn -B test
 
 build-frontend:
-  stage: package
+  stage: build-frontend
   image: node:20
   tags:
     - docker
