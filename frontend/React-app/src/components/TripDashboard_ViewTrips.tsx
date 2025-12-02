@@ -1,7 +1,6 @@
 import "../styles/TripDashboard.css";
 import { Link, NavLink } from "react-router-dom";
 import { useState } from "react";
-import { API_BASE } from '../config';
 
 interface Props {
   trips: {
@@ -27,7 +26,7 @@ function TripDashboard_ViewTrips(props: Props) {
       setDeleting(tripId);
       setError(null);
 
-      const response = await fetch(`${API_BASE}/api/bill-split/deleteTrip/${tripId}`, {
+      const response = await fetch(`http://localhost:8080/api/bill-split/deleteTrip/${tripId}`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
       });

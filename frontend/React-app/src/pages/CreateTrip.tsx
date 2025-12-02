@@ -2,7 +2,6 @@ import "../styles/CreateTrip.css"
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
-import { API_BASE } from '../config';
 
 function CreateTrip(){
 
@@ -48,7 +47,7 @@ function CreateTrip(){
             }
 
             // Get or create database user with Clerk ID
-            const userResponse = await fetch(`${API_BASE}/api/bill-split/users`, {
+            const userResponse = await fetch('http://localhost:8080/api/bill-split/users', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username: user.id }),
@@ -56,7 +55,7 @@ function CreateTrip(){
             const dbUser = await userResponse.json();
 
             // Create trip
-            const tripResponse = await fetch(`${API_BASE}/api/bill-split/users/${dbUser.id}/trips`, {
+            const tripResponse = await fetch(`http://localhost:8080/api/bill-split/users/${dbUser.id}/trips`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -71,7 +70,7 @@ function CreateTrip(){
 
             // Add members to trip
             for (const memberName of names) {
-                await fetch(`${API_BASE}/api/bill-split/trips/${trip.id}/members`, {
+                await fetch(`http://localhost:8080/api/bill-split/trips/${trip.id}/members`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ nickname: memberName }),

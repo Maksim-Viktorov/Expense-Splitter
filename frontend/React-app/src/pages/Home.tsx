@@ -4,7 +4,6 @@ import liveGraphicAfter from '../assets/live graphic after.png';
 import { useNavigate } from 'react-router-dom';
 import { useUser, SignUp } from '@clerk/clerk-react';
 import { useState, useEffect } from 'react';
-import { API_BASE } from '../config';
 
 function Home() {
   const navigate = useNavigate();
@@ -16,7 +15,7 @@ function Home() {
     if (isSignedIn && user?.id) {
       const createUserInDB = async () => {
         try {
-          await fetch(`${API_BASE}/api/bill-split/users`, {
+          await fetch('http://localhost:8080/api/bill-split/users', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username: user.id }),

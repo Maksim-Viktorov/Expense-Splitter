@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import '../styles/NewExpense.css';
-import { API_BASE } from '../config';
 
 interface Member {
   id: number;
@@ -45,20 +44,20 @@ const NewExpense: React.FC = () => {
         setLoading(true);
         
         // Fetch trip details
-        const tripResponse = await fetch(`${API_BASE}/api/bill-split/${tripId}`);
+        const tripResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}`);
         const trip = await tripResponse.json();
         setHomeCurrency(trip.homeCurrency || 'EUR');
         setSelectedCurrency(trip.locationCurrency || 'EUR'); // Default to destination currency
         
         // Fetch members
-        const membersResponse = await fetch(`${API_BASE}/api/bill-split/${tripId}/members`);
+        const membersResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}/members`);
         const members = await membersResponse.json();
         setTripMembers(members);
         
         // If editing, fetch the expense details
         if (isEditMode && expenseId) {
           try {
-            const expensesResponse = await fetch(`${API_BASE}/api/bill-split/${tripId}/expenses`);
+            const expensesResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}/expenses`);
             const expenses = await expensesResponse.json();
             const expense = expenses.find((e: any) => e.id === parseInt(expenseId));
             
@@ -124,7 +123,7 @@ const NewExpense: React.FC = () => {
     setIsParsing(true);
 
     try{
-      const response = await fetch(`${API_BASE}/api/gemini/parse-receipt`, {
+      const response = await fetch("http://localhost:8080/api/gemini/parse-receipt", {
         method: "POST",
         body: data,
       });
@@ -250,7 +249,7 @@ const NewExpense: React.FC = () => {
       if (selectedCurrency !== homeCurrency) {
         try {
           const rateResponse = await fetch(
-            `${API_BASE}/api/exchange-rate/${selectedCurrency}/${homeCurrency}`
+            `http://localhost:8080/api/exchange-rate/${selectedCurrency}/${homeCurrency}`
           );
           if (rateResponse.ok) {
             conversionRate = await rateResponse.json();
@@ -321,8 +320,8 @@ const NewExpense: React.FC = () => {
 
       const response = await fetch(
         isEditMode && expenseId 
-          ? `${API_BASE}/api/bill-split/expenses/${expenseId}`
-          : `${API_BASE}/api/bill-split/${tripId}/expenses`,
+          ? `http://localhost:8080/api/bill-split/expenses/${expenseId}`
+          : `http://localhost:8080/api/bill-split/${tripId}/expenses`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
