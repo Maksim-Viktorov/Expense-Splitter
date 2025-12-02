@@ -73,7 +73,9 @@ graph TD
 ## Installation
 
 1. Clone the repository
-
+  ```bash
+   git clone https://gitlab.scss.tcd.ie/csu33012-2526-group19/project19.git
+   ```
 2. Run the following commands: 
   paste into terminal. 
   u should be in the coder workspace level (outside project19 folder)
