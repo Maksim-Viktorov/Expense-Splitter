@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import "../styles/ViewTrip.css";
+import { API_BASE } from '../config';
 
 interface Assignation {
   id: number;
@@ -89,7 +90,7 @@ function ViewTrip() {
 
     try {
       setDeleting(expenseId);
-      const response = await fetch(`http://localhost:8080/api/bill-split/deleteExpense/${expenseId}`, {
+      const response = await fetch(`${API_BASE}/api/bill-split/deleteExpense/${expenseId}`, {
         method: 'DELETE',
       });
 
@@ -101,7 +102,7 @@ function ViewTrip() {
       setExpenses(prev => prev.filter(e => e.id !== expenseId));
       
       // Refresh balances
-      const balancesResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}/getNet`);
+      const balancesResponse = await fetch(`${API_BASE}/api/bill-split/${tripId}/getNet`);
       const balancesData = await balancesResponse.json();
       setMemberBalances(balancesData);
     } catch (err) {
@@ -120,17 +121,17 @@ function ViewTrip() {
         setLoading(true);
 
         // Fetch trip details
-        const tripResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}`);
+        const tripResponse = await fetch(`${API_BASE}/api/bill-split/${tripId}`);
         const tripData = await tripResponse.json();
         setTrip(tripData);
 
         // Fetch expenses
-        const expensesResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}/expenses`);
+        const expensesResponse = await fetch(`${API_BASE}/api/bill-split/${tripId}/expenses`);
         const expensesData = await expensesResponse.json();
         setExpenses(expensesData);
 
         // Fetch member balances
-        const balancesResponse = await fetch(`http://localhost:8080/api/bill-split/${tripId}/getNet`);
+        const balancesResponse = await fetch(`${API_BASE}/api/bill-split/${tripId}/getNet`);
         const balancesData = await balancesResponse.json();
         setMemberBalances(balancesData);
       } catch (err) {

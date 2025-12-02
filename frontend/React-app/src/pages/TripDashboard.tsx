@@ -5,6 +5,7 @@ import ViewTrip from "./ViewTrip";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { useState, useEffect } from "react";
+import { API_BASE } from "../config";
 
 
 const convertTripDTOToDisplay = (tripDTO: any) => {
@@ -36,7 +37,7 @@ function TripDashboard() {
       try {
         setLoading(true);
         // First, get the database user ID by their Clerk ID
-        const userResponse = await fetch('http://localhost:8080/api/bill-split/users', {
+        const userResponse = await fetch(`${API_BASE}/api/bill-split/users`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username: user.id }),
@@ -45,7 +46,7 @@ function TripDashboard() {
 
         //fetch user trips
         const tripsResponse = await fetch(
-          `http://localhost:8080/api/bill-split/users/${dbUser.id}/trips`,
+          `${API_BASE}/api/bill-split/users/${dbUser.id}/trips`,
           { method: 'GET' }
         );
         const tripsData = await tripsResponse.json();
