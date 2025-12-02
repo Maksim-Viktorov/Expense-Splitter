@@ -299,7 +299,8 @@ public class BillSplitController {
             Trip trip = tripOpt.get();
             Member member = memberMapper.toEntity(memberDTO);
 
-            trip.addMember(member);
+            trip.getMembers().add(member);
+            member.setTrip(trip);
 
             Member saved = memberRepository.save(member);
             MemberDTO savedDTO = memberMapper.toDTO(saved);

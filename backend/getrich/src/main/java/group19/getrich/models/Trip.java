@@ -2,7 +2,6 @@ package group19.getrich.models;
 
 import jakarta.persistence.*;
 import lombok.Data;
-import lombok.ToString;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,21 +34,5 @@ public class Trip {
 
     @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Expense> expenses = new ArrayList<>();
-
-    public void addMember(Member m) {
-        if (m == null) return;
-        if (members == null) members = new ArrayList<>();
-        if (!members.contains(m)) {
-            members.add(m);
-        }
-        m.setTrip(this);
-    }
-
-    public void removeMember(Member m) {
-        if (m == null || members == null) return;
-        if (members.remove(m)) {
-            m.setTrip(null);
-        }
-    }
 
 }

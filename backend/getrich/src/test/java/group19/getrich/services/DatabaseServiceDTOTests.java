@@ -1,4 +1,4 @@
-package group19.getrich;
+package group19.getrich.services;
 
 import group19.getrich.models.*;
 import group19.getrich.repositories.*;
@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @Transactional
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-class DatabaseServiceTest {
+public class DatabaseServiceDTOTests {
 
     @Autowired private DatabaseService service;
 
