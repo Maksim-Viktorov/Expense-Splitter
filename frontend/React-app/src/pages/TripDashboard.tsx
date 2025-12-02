@@ -25,11 +25,7 @@ function TripDashboard() {
       <Routes>
         <Route index element={<TripDashboard_Home trips={trips} />} />
         {trips.map((item) => (
-          <Route
-            key={item.id}
-            path={`${item.id}`}
-            element={<ViewTrip trip={item} />}
-          />
+          <Route key={item.id} path={`${item.id}`} element={<ViewTrip />} />
         ))}
         <Route path="*" element={<p>Route not found</p>} />
       </Routes>
