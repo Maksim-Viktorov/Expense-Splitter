@@ -26,7 +26,7 @@ function CreateTrip(){
         setNames((prev) => prev.filter((n) => n !== nameRemoved));
     }
 
-    const removeFinish = (e: React.FormEvent) => {
+    const removeFinish = (_e: React.FormEvent) => {
         setResult("");
     }
 

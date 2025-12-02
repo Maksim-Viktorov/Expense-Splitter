@@ -1,7 +1,7 @@
 stages:
   - build
   - test
-  - docker
+  - build-frontend
 
 variables:
   DOCKER_IMAGE: folashaa/getrich 
@@ -15,6 +15,11 @@ build-job:
     - cd backend
     - cd getrich
     - mvn -B -DskipTests clean package
+  artifacts:
+  paths:
+    - backend/getrich/target/*.jar
+  expire_in: 1 hour
+
 
 test:
   stage: test
@@ -25,24 +30,16 @@ test:
     - cd backend/getrich
     - mvn -B test
 
-docker-build-push:
-  stage: docker
-  image: docker:24.0.5
-  services:
-  - name: docker:24.0.5-dind
-    alias: docker 
+build-frontend:
+  stage: package
+  image: node:20
   tags:
-    - docker 
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    DOCKER_HOST: tcp://docker:2375   # point docker client to the DinD service
-    DOCKER_TLS_VERIFY: "0"           # disable TLS if not configured
+    - docker
   script:
-    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
-    - docker build -t $DOCKER_IMAGE:$CI_COMMIT_SHA .
-    - docker tag $DOCKER_IMAGE:$CI_COMMIT_SHA $DOCKER_IMAGE:latest
-    - docker push $DOCKER_IMAGE:$CI_COMMIT_SHA
-    - docker push $DOCKER_IMAGE:latest
-    - docker push $DOCKER_IMAGE:$CI_COMMIT_SHA
-  only:
-    - main
+    - cd frontend/react-app
+    - npm install
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/react-app/build
+    expire_in: 1 hour

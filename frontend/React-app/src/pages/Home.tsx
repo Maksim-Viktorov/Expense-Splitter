@@ -7,7 +7,7 @@ import { useState } from 'react';
 
 function Home() {
   const navigate = useNavigate();
-  const { isSignedIn, user } = useUser();
+  const { isSignedIn} = useUser();
   const [showSignUp, setShowSignUp] = useState(false);
   
   const scrollToSection = (sectionId: string) => {
