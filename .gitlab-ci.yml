@@ -35,10 +35,10 @@ build-frontend:
   tags:
     - docker
   script:
-    - cd frontend/react-app
+    - cd frontend/React-app
     - npm install
     - npm run build
   artifacts:
     paths:
-      - frontend/react-app/build
+      - frontend/React-app/build
     expire_in: 1 hour
