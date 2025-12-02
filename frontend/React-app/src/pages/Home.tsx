@@ -3,12 +3,31 @@ import liveGraphicBefore from '../assets/live graphic before.png';
 import liveGraphicAfter from '../assets/live graphic after.png';
 import { useNavigate } from 'react-router-dom';
 import { useUser, SignUp } from '@clerk/clerk-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 function Home() {
   const navigate = useNavigate();
   const { isSignedIn} = useUser();
   const [showSignUp, setShowSignUp] = useState(false);
+  
+  // Create user in database after Clerk sign-in
+  useEffect(() => {
+    if (isSignedIn && user?.id) {
+      const createUserInDB = async () => {
+        try {
+          await fetch('http://localhost:8080/api/bill-split/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: user.id }),
+          });
+        } catch (error) {
+          console.error('Failed to create user in database:', error);
+        }
+      };
+      
+      createUserInDB();
+    }
+  }, [isSignedIn, user?.id]);
   
   const scrollToSection = (sectionId: string) => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });

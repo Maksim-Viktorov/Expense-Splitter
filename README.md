@@ -69,3 +69,14 @@ graph TD
 
 * Core Algorithm
     * Settlement calculation system to determine who owes whom based on expenses and payments
+
+## Installation
+
+1. Clone the repository
+
+2. * Start the backend by navigating to backend folder. Start the database using Docker first and then run the application.
+   * Note that for MVP, the secrets for currency exchange API and Gemini is hidden. For now the related endpoints are unreachable.
+
+3. * Start the frontend by navigating to: cd frontend/React-app.
+   * Then install the dependencies : npm install.
+   * Then run the frontend by npm run dev. You should be able to see frontend page on http://localhost:5173/

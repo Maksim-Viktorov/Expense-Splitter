@@ -2,34 +2,81 @@ import "../styles/TripDashboard.css";
 import TripDashboard_Home from "../components/TripDashboard_Home";
 import ViewTrip from "./ViewTrip";
 
-import { Route, Routes} from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
+import { useUser } from "@clerk/clerk-react";
+import { useState, useEffect } from "react";
+
+
+const convertTripDTOToDisplay = (tripDTO: any) => {
+  let totalCost = 0;
+  for (const expense of tripDTO.expenses || []) {
+    totalCost += expense.totalAmount || 0;
+  }
+  
+  return {
+    id: tripDTO.id,
+    name: tripDTO.description,
+    status: "Active", 
+    members: tripDTO.members?.length || 0,
+    cost: totalCost,
+  };
+};
 
 function TripDashboard() {
-  //Dynamic Array placeholder
-  let trips = [
-    {
-      id: 1,
-      name: "Paris Adventure",
-      status: "Active",
-      members: 5,
-      cost: 1250,
-    },
-    { id: 2, name: "Tokyo Trip", status: "Completed", members: 3, cost: 2100 },
-    { id: 3, name: "Bali Getaway", status: "Active", members: 4, cost: 800 },
-    { id: 4, name: "BING BANG BOOM", status: "Active", members: 100, cost: 1 },
-  ];
+  const { user } = useUser();
+  const [trips, setTrips] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch trips for the logged-in user
+  useEffect(() => {
+    const fetchTrips = async () => {
+      if (!user?.id) return;
+
+      try {
+        setLoading(true);
+        // First, get the database user ID by their Clerk ID
+        const userResponse = await fetch('http://localhost:8080/api/bill-split/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: user.id }),
+        });
+        const dbUser = await userResponse.json();
+
+        //fetch user trips
+        const tripsResponse = await fetch(
+          `http://localhost:8080/api/bill-split/users/${dbUser.id}/trips`,
+          { method: 'GET' }
+        );
+        const tripsData = await tripsResponse.json();
+        const convertedTrips = tripsData.map((tripDTO: any) => convertTripDTOToDisplay(tripDTO));
+        setTrips(convertedTrips || []);
+        setError(null);
+      } catch (err) {
+        console.error('Failed to fetch trips:', err);
+        setError('Failed to load trips');
+        setTrips([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTrips();
+  }, [user?.id]);
+
+  if (loading) {
+    return <div className="loading">Loading trips...</div>;
+  }
+
+  if (error) {
+    return <div className="error">{error}</div>;
+  }
 
   return (
     <>
       <Routes>
         <Route index element={<TripDashboard_Home trips={trips} />} />
-        {trips.map((item) => (
-          <Route
-            key={item.id}
-            path={`${item.id}`}
-            element={<ViewTrip />}
-          />
-        ))}
+        <Route path=":tripId" element={<ViewTrip />} />
         <Route path="*" element={<p>Route not found</p>} />
       </Routes>
     </>

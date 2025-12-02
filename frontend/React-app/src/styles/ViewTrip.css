@@ -47,6 +47,29 @@
   background-color: #ff1493;
 }
 
+.header-buttons {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.settle-btn {
+  font-family: "Stack Sans Notch", sans-serif;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  padding: 14px 28px;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.settle-btn:hover {
+  background-color: #1e7e34;
+}
+
 .expense-summary {
   padding: 3rem 5%;
   background-color: #f8f9fa;
@@ -142,15 +165,20 @@
   padding: 1.5rem;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   transition: all 0.3s ease;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  gap: 1rem;
 }
 
 .expense-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
   border-color: #ff69b4;
+}
+
+.expense-info {
+  flex: 1;
 }
 
 .expense-name {
@@ -173,6 +201,21 @@
   font-size: 0.9rem;
   color: #999999;
   margin: 0;
+  margin-bottom: 0.5rem;
+}
+
+.expense-payer {
+  font-family: "Stack Sans Notch", sans-serif;
+  font-size: 0.95rem;
+  color: #555555;
+  margin: 0.3rem 0;
+}
+
+.expense-payees {
+  font-family: "Stack Sans Notch", sans-serif;
+  font-size: 0.95rem;
+  color: #555555;
+  margin: 0.3rem 0;
 }
 
 .edit-expense-btn {
@@ -191,6 +234,35 @@
 .edit-expense-btn:hover {
   background-color: #ff69b4;
   color: white;
+}
+
+.delete-expense-btn {
+  font-family: "Stack Sans Notch", sans-serif;
+  background-color: transparent;
+  color: #dc3545;
+  border: 2px solid #dc3545;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.delete-expense-btn:hover {
+  background-color: #dc3545;
+  color: white;
+}
+
+.delete-expense-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.expense-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .empty-state {
