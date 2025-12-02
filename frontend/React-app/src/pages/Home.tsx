@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react';
 
 function Home() {
   const navigate = useNavigate();
-  const { isSignedIn} = useUser();
+  const { isSignedIn, user} = useUser();
   const [showSignUp, setShowSignUp] = useState(false);
   
   // Create user in database after Clerk sign-in
