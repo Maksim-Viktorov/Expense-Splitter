@@ -1,5 +1,5 @@
 import "../styles/TripDashboard.css";
-import { Link, NavLink } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { useState } from "react";
 
 interface Props {

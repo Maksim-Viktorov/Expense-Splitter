@@ -1,9 +1,8 @@
 import "../styles/TripDashboard.css";
 import TripDashboard_Home from "../components/TripDashboard_Home";
-import Navbar from "../components/ui/Navbar";
 import ViewTrip from "./ViewTrip";
 
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Route, Routes} from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { useState, useEffect } from "react";
 
