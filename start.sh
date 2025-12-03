@@ -6,8 +6,8 @@ FRONTEND_DIR="./frontend/React-app"
 # Write .env
 cat > "$FRONTEND_DIR/.env" <<EOL
 VITE_CLERK_PUBLISHABLE_KEY=pk_test_YnVzeS16ZWJyYS0yMy5jbGVyay5hY2NvdW50cy5kZXYk
-GEMINI_API_KEY=AIzaSyAJkcbg2QR01PYD5PcZKJF-2ume1goZAJk
 EOL
+export GEMINI_API_KEY=AIzaSyAJkcbg2QR01PYD5PcZKJF-2ume1goZAJk
 echo "wrote environment!"
 
 # Start backend in background
