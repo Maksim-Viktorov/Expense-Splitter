@@ -75,21 +75,36 @@ public class BillSplitController {
         this.memberMapper = memberMapper;
     }
 
-    // Create a new user
+    // Create a new user (or return existing)
     @PostMapping("/users")
     public ResponseEntity<?> createUser(@RequestBody Map<String, String> body) {
         String username = body.get("username");
         if (username == null || username.isBlank()) {
             return ResponseEntity.badRequest().body("username required");
         }
-        if (userRepository.existsByUsername(username)) {    //if exists, return existing
-            Optional<User> existing = userRepository.findByUsername(username);
-            return ResponseEntity.ok(Map.of("id", existing.get().getId(), "username", existing.get().getUsername()));
+        
+        // First try to find existing user
+        Optional<User> existing = userRepository.findByUsername(username);
+        if (existing.isPresent()) {
+            User user = existing.get();
+            return ResponseEntity.ok(Map.of("id", user.getId(), "username", user.getUsername()));
         }
-        User u = new User();
-        u.setUsername(username);
-        User saved = userRepository.save(u);
-        return ResponseEntity.ok(Map.of("id", saved.getId(), "username", saved.getUsername()));
+        
+        // Try to create new user, handle race condition with duplicate key
+        try {
+            User u = new User();
+            u.setUsername(username);
+            User saved = userRepository.save(u);
+            return ResponseEntity.ok(Map.of("id", saved.getId(), "username", saved.getUsername()));
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            // Another request created the user, fetch and return it
+            Optional<User> created = userRepository.findByUsername(username);
+            if (created.isPresent()) {
+                User user = created.get();
+                return ResponseEntity.ok(Map.of("id", user.getId(), "username", user.getUsername()));
+            }
+            return ResponseEntity.internalServerError().body("Failed to create user");
+        }
     }
 
     @GetMapping("/users/{userId}/trips")    //get trips for a user
