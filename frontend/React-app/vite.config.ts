@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     allowedHosts: [
-      "5173--main--splitt-share--chzhao.coder.scss.tcd.ie"
+      ".coder.scss.tcd.ie"  // Allow all Coder subdomains
     ],
     proxy: {
       '/api': {
