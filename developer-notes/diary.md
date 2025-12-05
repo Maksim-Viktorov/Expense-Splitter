@@ -11,6 +11,14 @@
 ## Mairead O'Dwyer
 
 ## Oliver Mitchell
+*NavLink Issue 
+*Date: 2025-11-14
+*Context: While Implementing a second NavLink into TripDashboard file to go to more pages, pages failed to upload correctly. After some research, problem was found in previous NavLink using more than one function, disrupting the second NavLink.
+*Options considered: Put all file paths into the first NavLink. Make it so the first NavLink only calls one function at a time.
+*Action taken: Made a new function that contains the multiple functions, and make the first NavLink call this new function.
+*Outcome: The second NavLink worked without disrupting the first.
+*Next Steps: To create the page to view trips
+
 
 ## Alfred Folashade
 
