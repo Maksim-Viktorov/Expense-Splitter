@@ -17,3 +17,14 @@
 ## Maksim Viktorov
 
 ## Siddhi Srivastav
+* React Component State Management Issue
+* Date: 2025-11-15
+* Context: While implementing the expense splitting interface, I encountered issues with state not updating properly when users added or removed expense items. The component would render with stale data, causing the total calculations to be incorrect.
+* Options considered: Use useEffect with dependency array / Implement useReducer for complex state / Refactor to use React Query for state management.
+* Action taken: Implemented useReducer to handle complex state updates and researched React state management best practices. Spent 2 hours refactoring the component to use reducer pattern instead of multiple useState hooks.
+* Evidence: Console showed state updates happening but UI not reflecting changes. Users reported incorrect totals when adding multiple expenses quickly.
+* Outcome: The expense interface now properly updates in real-time, with accurate calculations and smooth user interactions.
+* Reflection: Managing multiple related state variables with useState was causing race conditions. The reducer pattern provided better control over state transitions and made the component logic more predictable. In future, I'll use useReducer from the start for components with complex state interactions.
+* Next steps: Apply similar state management patterns to other complex components in the application.
+
+
