@@ -1,4 +1,4 @@
-# README for Project {NN} - {ProjectTitle}
+# README for Project {19} - {SplitShare}
 
 Short description of the main idea/value of the project (200 words max).
 
@@ -40,6 +40,7 @@ Short description of the main idea/value of the project (200 words max).
 ## 7. Other Notes on Project
 * Any notes on the project, e.g.,
   * uncommon usernames, users that have committed under two usernames, ...
+    * Chuan Zhao committed using: John Zhao, ChuanGitIt, and Chuan Zhao as usernames.
   * We assume you used Gitlab issues for handling user stories, etc. If you used anything else (e.g., Jira provide a link here). You probably need to make me (botterwg@tcd.ie) member of the project.
 
 ## 8. Team
