@@ -21,7 +21,7 @@ Short description of the main idea/value of the project (200 words max).
   * Wait until it says that the frontend build is successful.
 
 ## 2. Videos
-* User Perspective, https://URL-on-heanet
+* User Perspective, https://media.heanet.ie/page/fe796aa09398486baf92453c01f872bd
 * Software Engineer Perspective, https://media.heanet.ie/page/b4745ab6b81348c6a534484e76937b46
   Test the URLs and ensure they actually point to the intended video!
 
