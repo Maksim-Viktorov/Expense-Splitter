@@ -22,7 +22,7 @@ Short description of the main idea/value of the project (200 words max).
 
 ## 2. Videos
 * User Perspective, https://URL-on-heanet
-* Software Engineer Perspective, https://URL-on-heanet
+* Software Engineer Perspective, https://media.heanet.ie/page/b4745ab6b81348c6a534484e76937b46
   Test the URLs and ensure they actually point to the intended video!
 
 ## 3. Developer Diary
