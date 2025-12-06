@@ -50,10 +50,8 @@ Short description of the main idea/value of the project (200 words max).
   - `GetrichApplicationTests.java` - Spring Boot context loading test
 **How to Run Tests:**
 
-From the `backend/getrich/` directory:
+From the `backend/getrich/` directory: mvn test
 
-# Run all tests
-mvn test
 
 
 ## 6. Analytics
