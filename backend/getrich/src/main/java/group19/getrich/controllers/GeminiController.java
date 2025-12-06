@@ -36,7 +36,6 @@ public class GeminiController {
     ) throws IOException {
         System.out.println("Received file: " + receipt.getOriginalFilename());
 
-        // Temporary stubbed data so we know the endpoint + frontend work
         var result = geminiService.parseReceipt(receipt);
         return ResponseEntity.ok(result);
 

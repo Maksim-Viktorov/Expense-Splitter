@@ -9,6 +9,13 @@
 * Reflection: The migration was painful due to that all api links in frontend were hardcoded, so I had to change all of them (around 30 links). Also, some backend endpoints were not strutured nicely. Some endpoints did not start with /api, causing troubles for Vite proxy to pick up those links. For my next project, I will use Vite proxy from the very beginning and have all my backend endpoints structured.
 * Next steps: Continue to configure environmental issues that fails the app while on Coder.
 ## Mairead O'Dwyer
+* Gemini API Call
+* Date: 2025-11-26
+* While testing the API call to Gemini, the response would return a JSON yet it was not read properly by the backend structure I wrote as there was extra text in the response. 
+* Options: Rewrite the backend structure so it would handle the extra text. Change the prompt so the reponse would not return the extra text.
+* Action taken: Tested the prompt in Gemini with an image of a receipt to see what extra text was being return with the JSON. There was extra back ticks added around the prompt. Used Gemini to word the prompt so it would return JSON only. Added the new response into the code and tested the API call again.
+* Outcome: Reponse returned only JSON now.
+* Next steps: change the api-endpoint to return the parsed result.
 
 ## Oliver Mitchell
 *NavLink Issue 
