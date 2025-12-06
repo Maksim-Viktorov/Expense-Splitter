@@ -21,6 +21,15 @@
 
 
 ## Alfred Folashade
+* GitLab CI Job Was Using Shell Executor Instead of Docker Runner
+* Date: 2025-11-25
+* Context: I was configuring GitLab CI to build the backend using ‘image: eclipse-temurin:21’ and I expected the jobs to run inside Docker containers. However, the pipeline consistently crashed with errors like: docker: command not found. After checking the job logs, discovered the jobs were running using the Shell executor, not Docker, even though our GitLab instance had a Docker runner available. 
+* Options considered: Continue using the Shell executor, Use the existing GitLab Docker runner by applying the correct tags
+* Actions taken: GitLab CI only uses a runner if the CI job provides tags matching that runner’s tags. But my .gitlab-ci.yml had no tags, so GitLab defaulted to the Shell runner. I updated each job in .gitlab-ci.yml to specify the correct ‘docker’ tag .
+* Evidence: commit id of commit where error first occured 16acd11d6f49d23e381bb427f33a3ff545f4a71a and commit id of where it was fixed b380f3c6b64a9891898efdee4f3620179a9654d3
+* Outcome: Once this tag was added, the next pipeline used the correct runner and built correctly.
+* Reflections: This taught me the difference between the shell executor and the docker runner and how if the right tag is not selected it will fall back to the default runner, in the future I will make sure to check the available runners and choose the correct one.
+* Next steps: configure gitlab ci for test job
 
 ## Maksim Viktorov
 
