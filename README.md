@@ -32,7 +32,29 @@ Short description of the main idea/value of the project (200 words max).
 * [AI Usage Notes](developer-notes/ai-usage.md)
 
 ## 5. Tests
-* Where to find your tests and how to run them.
+### Backend Tests
+
+**Location:** Backend tests are located in `backend/getrich/src/test/java/group19/getrich/`
+
+**Test Structure:**
+- **Unit Tests:**
+  - `services/BillSplitServiceTest.java` - Tests bill splitting logic including minimum transactions, one-to-one debts, net balances, and edge cases
+  - `services/ExchangeRateServiceTest.java` - Tests exchange rate functionality
+  - `services/DatabaseServiceDTOTests.java` - Tests database service DTOs
+- **Controller Tests:**
+  - `controllers/BillSplitControllerTest.java` - Tests bill split API endpoints
+  - `controllers/ExchangeRateControllerTest.java` - Tests exchange rate API endpoints
+- **Integration Tests:**
+  - `integration/BillSplitIntegrationTest.java` - End-to-end API tests covering the full workflow from user creation to bill splitting
+- **Application Tests:**
+  - `GetrichApplicationTests.java` - Spring Boot context loading test
+**How to Run Tests:**
+
+From the `backend/getrich/` directory:
+
+# Run all tests
+mvn test
+
 
 ## 6. Analytics
 * It is NOT required to provide analytical tools. However, you might get some extra points if you have some.
