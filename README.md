@@ -1,4 +1,4 @@
-# README for Project {19} - {SplitShare}
+# README for Project 19 - SplitShare
 
 Short description of the main idea/value of the project (200 words max).
 
@@ -23,7 +23,6 @@ Short description of the main idea/value of the project (200 words max).
 ## 2. Videos
 * User Perspective, https://media.heanet.ie/page/fe796aa09398486baf92453c01f872bd
 * Software Engineer Perspective, https://media.heanet.ie/page/b4745ab6b81348c6a534484e76937b46
-  Test the URLs and ensure they actually point to the intended video!
 
 ## 3. Developer Diary
 * [Developer Diary](developer-notes/diary.md)

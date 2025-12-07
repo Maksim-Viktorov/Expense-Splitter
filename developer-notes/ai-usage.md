@@ -1,4 +1,12 @@
 ## Chuan Zhao
+Used AI to debug frontend styling.
+Prompt(s): "The current form/box is misbehaving, could you fix the css to balance it/them".
+
+Used AI to dubplicate backend testing.
+Prompt(s): "From this scenario that i wrote :"{my test code}", develop the rest tests that uses my template."
+
+Used AI to do quick code reviews.
+Prompt(s): "xxx.java is my teammate's work. Read it and summarize what it does"
 
 ## Mairead O'Dwyer
 Used AI to create draggable objects that could be assigned to different members in the receipt-parsing call. Used AI to fix bugs in sending the prompt to Gemini and handling its return. 
