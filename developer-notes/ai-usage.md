@@ -9,9 +9,10 @@ Used AI to do quick code reviews.
 Prompt(s): "xxx.java is my teammate's work. Read it and summarize what it does"
 
 ## Mairead O'Dwyer
-Used AI to create draggable objects that could be assigned to different members in the receipt-parsing call. Used AI to fix bugs in sending the prompt to Gemini and handling its return. 
+Used AI to create draggable objects that could be assigned to different members in the receipt-parsing call. Used AI to fix bugs in sending the prompt to Gemini and handling its return. Used AI to create prompt for Gemini
 Prompt(s): "I want to be able to drag and drop each expense to assign it to a member and that's what they owe"
 "*Paste code* what is causing this service to fail and how would I fix it?"
+"What prompt would accurately parse a receipt with the parameters: "expense_name", "total", "currency", "line_items", and within line_item, it would return "name", "unit_price", "line_total", "quantity", and return a JSON file of these parameters",
 
 ## Oliver Mitchell
 Used AI to help create unit test for frontend.
