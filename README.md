@@ -1,6 +1,6 @@
 # README for Project 19 - SplitShare
-
-Short description of the main idea/value of the project (200 words max).
+## Description of Project
+SplitShare is a modern bill settlement application designed to simplify expense tracking and splitting among groups during trips and shared activities. The platform provides an intuitive interface where users can create trips, add members, track expenses in multiple currencies, and automatically calculate who owes whom. With features like Dutch splitting (equal division) and individual contribution tracking, SplitShare eliminates the hassle of manual calculations and awkward money conversations. Users can upload receipts, view real-time expense summaries with color-coded balances, and manage multiple trips simultaneously. Built with React, TypeScript, and Clerk authentication, SplitShare offers a secure, responsive, and user-friendly experience for anyone looking to keep their shared finances organized and transparent.
 
 ## 1. Build and Run
 * Step-by-Step instructions for how to install and run your application with all necessary steps. For instance,
