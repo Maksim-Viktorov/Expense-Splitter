@@ -19,6 +19,8 @@ Used AI to help create unit test for frontend.
 Prompts: *Paste code* Why does this test fail?
 
 ## Alfred Folashade
+Used AI to debug CI/CD logs
+Prompts: "Can you explain what could be causing these errors for my CI/CD pipeline"
 
 ## Maksim Viktorov
 Used AI to write tests for DataBaseService methods and to figure out canonical usage of DTOs and entity-to-DTO mappings.
