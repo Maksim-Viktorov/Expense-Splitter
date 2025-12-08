@@ -71,7 +71,7 @@ From the `backend/getrich/` directory: mvn test
 ## 8. Team
 ### Active
 * Chuan Zhao , chzhao@tcd.ie
-* Mairead O'Dwyer
+* Mairead O'Dwyer , odwyem14@tcd.ie
 * Oliver Mitchell , mitcheol@tcd.ie
 * Alfred Folashade 
 * Maksim Viktorov
