@@ -75,7 +75,7 @@ From the `backend/getrich/` directory: mvn test
 * Oliver Mitchell , mitcheol@tcd.ie
 * Alfred Folashade , folashaa@tcd.ie
 * Maksim Viktorov
-* Siddhi Srivastav
+* Siddhi Srivastav , srivassi@tcd.ie
 
 ### Inactive
 * Names of all students that were assigned initially to the project, but could not join or did not contribute to the project 
