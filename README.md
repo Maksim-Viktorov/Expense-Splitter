@@ -60,6 +60,7 @@ From the `backend/getrich/` directory: mvn test
 * Any notes on the project, e.g.,
   * uncommon usernames, users that have committed under two usernames, ...
     * Chuan Zhao committed using: John Zhao, ChuanGitIt, and Chuan Zhao as usernames.
+    * Oliver Mitchell commited using: Brigandus as an alternative username.
   * We assume you used Gitlab issues for handling user stories, etc. If you used anything else (e.g., Jira provide a link here). You probably need to make me (botterwg@tcd.ie) member of the project.
 
 ## 8. Team
