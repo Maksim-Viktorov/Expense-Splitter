@@ -3,22 +3,28 @@
 SplitShare is a modern bill settlement application designed to simplify expense tracking and splitting among groups during trips and shared activities. The platform provides an intuitive interface where users can create trips, add members, track expenses in multiple currencies, and automatically calculate who owes whom. With features like Dutch splitting (equal division) and individual contribution tracking, SplitShare eliminates the hassle of manual calculations and awkward money conversations. Users can upload receipts, view real-time expense summaries with color-coded balances, and manage multiple trips simultaneously. Built with React, TypeScript, and Clerk authentication, SplitShare offers a secure, responsive, and user-friendly experience for anyone looking to keep their shared finances organized and transparent.
 
 ## 1. Build and Run
-* Step-by-Step instructions for how to install and run your application with all necessary steps. For instance,
-  * Create a new coder workspace based on TEMPLATENAME
-  * Clone the repository `https://gitlab.scss.tcd.ie/csu33012-2526-groupNN/projectNN/` into `/home/user/workspaces/projectNN`
+* Clone the repository
+  * Create a new coder workspace based on CSU33012 Software Engineering
+  * Clone the repository `https://gitlab.scss.tcd.ie/csu33012-2526-group19/project19/` into `/home/user/workspaces/project19`
   ```bash
    git clone https://gitlab.scss.tcd.ie/csu33012-2526-group19/project19.git
    ```
   * Run the following commands: 
   paste into terminal. 
-  u should be in the coder workspace level (outside project19 folder)
+  You should be in the coder workspace level (outside project19 folder)
 
    ```bash
    cd project19
    chmod a+x start.sh
    ./start.sh
    ```
-  * Wait until it says that the frontend build is successful.
+  * The build might take a while, as Coder will need to install all the dependencies.
+  * Wait until it says that the frontend build is successful. You can see the application in the forwarded 5173 port.
+  * Very rarely the starter will fail because the backend took too long to install the dependencies. In this case, you could just kill the backend 
+   ```bash
+   fuser -k 8080/tcp
+   ```
+  Then run the starter again.
 
 ## 2. Videos
 * User Perspective, https://media.heanet.ie/page/fe796aa09398486baf92453c01f872bd
@@ -54,18 +60,22 @@ From the `backend/getrich/` directory: mvn test
 
 
 ## 6. Analytics
-* It is NOT required to provide analytical tools. However, you might get some extra points if you have some.
+* No analitical tools used.
 
 ## 7. Other Notes on Project
-* Any notes on the project, e.g.,
+* Any notes on the project
   * uncommon usernames, users that have committed under two usernames, ...
     * Chuan Zhao committed using: John Zhao, ChuanGitIt, and Chuan Zhao as usernames.
     * Oliver Mitchell commited using: Brigandus as an alternative username.
-  * We assume you used Gitlab issues for handling user stories, etc. If you used anything else (e.g., Jira provide a link here). You probably need to make me (botterwg@tcd.ie) member of the project.
 
 ## 8. Team
 ### Active
-* Name and emails of all active team members
+* Chuan Zhao , chzhao@tcd.ie
+* Mairead O'Dwyer
+* Oliver Mitchell
+* Alfred Folashade 
+* Maksim Viktorov
+* Siddhi Srivastav
 
 ### Inactive
 * Names of all students that were assigned initially to the project, but could not join or did not contribute to the project 
