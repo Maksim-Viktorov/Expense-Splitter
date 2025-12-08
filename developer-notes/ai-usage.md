@@ -21,6 +21,9 @@ Prompts: *Paste code* Why does this test fail?
 ## Alfred Folashade
 
 ## Maksim Viktorov
+Used AI to write tests for DataBaseService methods and to figure out canonical usage of DTOs and entity-to-DTO mappings.
+Prompt(s): "Given this DataBaseService method: paste method code, write JUnit tests covering typical and edge cases."
+"What is the canonical way to map between an entity and its DTO in Spring Boot using MapStruct or manual mapping, keeping it clean and testable?"
 
 ## Siddhi Srivastav
 Used AI to debug CORS issue caused when attempting to link backend endpoints to frontend

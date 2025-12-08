@@ -1,6 +1,6 @@
 ## Chuan Zhao
 * CORS and Vite Proxy issue when deploying to Coder
-* Date: 2025-12-03 
+* Date: 2025-12-03
 * Context: While the app's frontend was able to fetch from backend locally, it failed to do so when on Coder. It seems that Coder has proxy issues and CORS blocks frontend-backend connection.
 * Options considered: Use Vite's proxy options to meet Coder's standard / Hardcode CORS allowed fields.
 * Action taken: Use Vite's proxy options. Researched online for related information. Consulted GPT-5 for pros and cons. Spent half an hour to migrate frontend api call links from hardcoded values to proxy values.
@@ -11,14 +11,14 @@
 ## Mairead O'Dwyer
 * Gemini API Call
 * Date: 2025-11-26
-* While testing the API call to Gemini, the response would return a JSON yet it was not read properly by the backend structure I wrote as there was extra text in the response. 
+* While testing the API call to Gemini, the response would return a JSON yet it was not read properly by the backend structure I wrote as there was extra text in the response.
 * Options: Rewrite the backend structure so it would handle the extra text. Change the prompt so the reponse would not return the extra text.
 * Action taken: Tested the prompt in Gemini with an image of a receipt to see what extra text was being return with the JSON. There was extra back ticks added around the prompt. Used Gemini to word the prompt so it would return JSON only. Added the new response into the code and tested the API call again.
 * Outcome: Reponse returned only JSON now.
 * Next steps: change the api-endpoint to return the parsed result.
 
 ## Oliver Mitchell
-*NavLink Issue 
+*NavLink Issue
 *Date: 2025-11-14
 *Context: While Implementing a second NavLink into TripDashboard file to go to more pages, pages failed to upload correctly. After some research, problem was found in previous NavLink using more than one function, disrupting the second NavLink.
 *Options considered: Put all file paths into the first NavLink. Make it so the first NavLink only calls one function at a time.
@@ -30,7 +30,7 @@
 ## Alfred Folashade
 * GitLab CI Job Was Using Shell Executor Instead of Docker Runner
 * Date: 2025-11-25
-* Context: I was configuring GitLab CI to build the backend using ‘image: eclipse-temurin:21’ and I expected the jobs to run inside Docker containers. However, the pipeline consistently crashed with errors like: docker: command not found. After checking the job logs, discovered the jobs were running using the Shell executor, not Docker, even though our GitLab instance had a Docker runner available. 
+* Context: I was configuring GitLab CI to build the backend using ‘image: eclipse-temurin:21’ and I expected the jobs to run inside Docker containers. However, the pipeline consistently crashed with errors like: docker: command not found. After checking the job logs, discovered the jobs were running using the Shell executor, not Docker, even though our GitLab instance had a Docker runner available.
 * Options considered: Continue using the Shell executor, Use the existing GitLab Docker runner by applying the correct tags
 * Actions taken: GitLab CI only uses a runner if the CI job provides tags matching that runner’s tags. But my .gitlab-ci.yml had no tags, so GitLab defaulted to the Shell runner. I updated each job in .gitlab-ci.yml to specify the correct ‘docker’ tag .
 * Evidence: commit id of commit where error first occured 16acd11d6f49d23e381bb427f33a3ff545f4a71a and commit id of where it was fixed b380f3c6b64a9891898efdee4f3620179a9654d3
@@ -39,6 +39,13 @@
 * Next steps: configure gitlab ci for test job
 
 ## Maksim Viktorov
+* MariaDB Service Implementation
+* Date: 2025-11-19
+* Context: I was responsible for setting up MariaDB, designing entities, DTOs, and the DataBaseService for accessing and modifying data. Initially, the service logic was too complex and included calculations, which risked performance issues and made testing harder.
+* Action taken: I simplified the service logic to focus purely on database operations, moving any calculations or transformations to the controller layer. Wrote tests for all service methods to ensure correctness.
+* Outcome: The DataBaseService became easier to maintain and test, and controllers can now handle business logic cleanly.
+* Reflection: Keeping service layers focused on data access improves performance, reduces confusion, and makes testing straightforward.
+* Next steps: Continue implementing other database entities and ensure consistent testing patterns.
 
 ## Siddhi Srivastav
 * React Component State Management Issue

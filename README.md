@@ -9,8 +9,8 @@ SplitShare is a modern bill settlement application designed to simplify expense 
   ```bash
    git clone https://gitlab.scss.tcd.ie/csu33012-2526-group19/project19.git
    ```
-  * Run the following commands: 
-  paste into terminal. 
+  * Run the following commands:
+  paste into terminal.
   You should be in the coder workspace level (outside project19 folder)
 
    ```bash
@@ -20,7 +20,7 @@ SplitShare is a modern bill settlement application designed to simplify expense 
    ```
   * The build might take a while, as Coder will need to install all the dependencies.
   * Wait until it says that the frontend build is successful. You can see the application in the forwarded 5173 port.
-  * Very rarely the starter will fail because the backend took too long to install the dependencies. In this case, you could just kill the backend 
+  * Very rarely the starter will fail because the backend took too long to install the dependencies. In this case, you could just kill the backend
    ```bash
    fuser -k 8080/tcp
    ```
@@ -74,8 +74,8 @@ From the `backend/getrich/` directory: mvn test
 * Mairead O'Dwyer , odwyem14@tcd.ie
 * Oliver Mitchell , mitcheol@tcd.ie
 * Alfred Folashade , folashaa@tcd.ie
-* Maksim Viktorov
+* Maksim Viktorov , viktorom@tcd.ie
 * Siddhi Srivastav , srivassi@tcd.ie
 
 ### Inactive
-* Names of all students that were assigned initially to the project, but could not join or did not contribute to the project 
+* Names of all students that were assigned initially to the project, but could not join or did not contribute to the project
