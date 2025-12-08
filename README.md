@@ -73,7 +73,7 @@ From the `backend/getrich/` directory: mvn test
 * Chuan Zhao , chzhao@tcd.ie
 * Mairead O'Dwyer , odwyem14@tcd.ie
 * Oliver Mitchell , mitcheol@tcd.ie
-* Alfred Folashade 
+* Alfred Folashade , folashaa@tcd.ie
 * Maksim Viktorov
 * Siddhi Srivastav
 
